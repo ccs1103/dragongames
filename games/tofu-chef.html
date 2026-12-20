@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<title>豆腐大战厨师 — TOFU vs CHEF</title>
+<title>豆腐大战厨师</title>
 <!-- Three.js r160 (MIT) inlined for offline single-file play -->
 <style>
   :root {
@@ -605,7 +605,7 @@
       <div class="hud-right">
         <div class="hud-dist">
           <span class="dist-label">剩余</span>
-          <span id="hud-dist-val">297</span><span class="dist-unit">cm</span>
+          <span id="hud-dist-val">297</span><span class="dist-unit">厘米</span>
         </div>
         <button id="btn-mute" type="button" aria-label="静音切换" title="静音切换">
           <svg id="icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -632,7 +632,7 @@
 <!-- Start Screen -->
 <div id="screen-start" class="overlay active">
   <div class="start-header">
-    <div class="start-eyebrow">TOFU vs CHEF · 297cm 冲刺</div>
+    <div class="start-eyebrow">297 厘米冲刺 · 躲开厨师的刀</div>
     <h1 class="start-title">豆腐大战厨师</h1>
     <p class="start-desc">你是一块豆腐，冲过厨师的刀，看看还能剩百分之几</p>
   </div>
@@ -649,11 +649,11 @@
 <!-- Victory Screen -->
 <div id="screen-win" class="overlay">
   <div class="result-card">
-    <div class="result-label">残った豆腐 / 剩余豆腐</div>
+    <div class="result-label">剩余豆腐</div>
     <div class="win-score-row">
       <div class="win-score"><span id="win-pct-val" style="font-size:1em;margin:0">100.0</span><span>%</span></div>
       <div class="win-meta">
-        <div id="win-record-badge" class="record-badge hidden">新纪录!</div>
+        <div id="win-record-badge" class="record-badge hidden">新纪录！</div>
         <div id="win-best-text">历史最佳 100.0%</div>
       </div>
     </div>
@@ -663,7 +663,7 @@
     </div>
     <div class="leaderboard">
       <div class="lb-title">
-        <span>本地排行榜 TOP 5</span>
+        <span>本地排行榜 · 前 5 名</span>
         <span>剩余豆腐</span>
       </div>
       <ul id="lb-list" class="lb-list"></ul>
@@ -677,7 +677,7 @@
 <!-- Defeat Screen (Miso Soup Ending) -->
 <div id="screen-lose" class="overlay">
   <div class="result-card">
-    <div class="result-label">味噌汁エンド / 味噌汤结局</div>
+    <div class="result-label">味噌汤结局</div>
     <h2 class="lose-title">变成了味噌汤……</h2>
     <p class="lose-copy">豆腐被厨师切成了丁，光荣地化作一碗热腾腾的日式味噌汤。</p>
     <div class="lose-stats">
@@ -687,7 +687,7 @@
       </div>
       <div class="stat-box">
         <div class="stat-k">已冲刺距离</div>
-        <div class="stat-v" id="lose-dist-val">0 cm</div>
+        <div class="stat-v" id="lose-dist-val">0 厘米</div>
       </div>
     </div>
     <div class="result-actions">
@@ -1914,8 +1914,8 @@ const glintTex = createGlintTexture();
 const steamTex = createSteamTexture();
 const misoBrothTex = createMisoBrothTexture();
 const sakeLabels = [
-  createSakeLabelTexture('純米'),
-  createSakeLabelTexture('吟醸'),
+  createSakeLabelTexture('纯米'),
+  createSakeLabelTexture('吟酿'),
   createSakeLabelTexture('大吟')
 ];
 
@@ -5656,7 +5656,7 @@ function triggerLose() {
 
   document.getElementById('lose-pct-val').textContent = `${Math.max(0, state.percent).toFixed(1)}%`;
   const traveled = Math.round(TOTAL_DISTANCE - state.distance);
-  document.getElementById('lose-dist-val').textContent = `${traveled} / ${TOTAL_DISTANCE} cm`;
+  document.getElementById('lose-dist-val').textContent = `${traveled} / ${TOTAL_DISTANCE} 厘米`;
   elScreenLose.classList.add('active');
   sfx.playDefeatMelody();
 }

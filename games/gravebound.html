@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>GRAVEBOUND — Dark Survivors</title>
-<meta name="description" content="Survive the cursed night. Slay the horde, gather souls, and grow stronger with every run.">
+<title>GRAVEBOUND 墓界求生 — 暗夜幸存者</title>
+<meta name="description" content="在诅咒之夜中生存。斩杀敌群，收集灵魂，每一局都变得更强。">
 <style>
 /* GRAVEBOUND UI — chunky arena-roguelike language (Brotato-inspired):
    thick dark outlines, rounded cards, hard drop shadows, rarity colors,
@@ -26,7 +26,7 @@
   --radius: 16px;
   --outline: 3px solid var(--ink);
   --shadow: 0 6px 0 rgba(10, 6, 24, .55);
-  --font: "Arial Rounded MT Bold", "Helvetica Rounded", "Trebuchet MS", Verdana, sans-serif;
+  --font: "Arial Rounded MT Bold", "Helvetica Rounded", "Trebuchet MS", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", Verdana, sans-serif;
 }
 * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { width: 100%; height: 100%; overflow: hidden; background: #120c26; }
@@ -413,6 +413,28 @@ h2 { font-size: clamp(22px, 5vw, 34px); font-weight: 900; letter-spacing: 1px; c
   .levelup-sub { margin-bottom: 10px; }
 }
 
+/* ===== 简体中文排版 ===== */
+.subtitle-zh { font-size: clamp(15px, 3.4vw, 22px); font-weight: 900; letter-spacing: .42em;
+  color: var(--gold); margin-top: 4px; text-shadow: 2px 2px 0 var(--ink); }
+#timer-label { letter-spacing: 2px; }
+#boss-name { letter-spacing: 1px; max-width: 92vw; white-space: nowrap; }
+#banner { letter-spacing: 1px; padding: 0 10px; overflow-wrap: break-word; }
+.levelup-sub { letter-spacing: 1px; text-transform: none; }
+.card .c-band { letter-spacing: 1px; overflow-wrap: break-word; }
+.card .c-name, .card .c-desc, .card .c-syn { overflow-wrap: break-word; }
+.meta-item .m-name, .meta-item .m-desc { overflow-wrap: break-word; }
+.big-btn, .ghost-btn, .diff-btn .diff-name, .diff-btn .diff-sub { overflow-wrap: break-word; }
+#toast { white-space: normal; text-align: center; line-height: 1.35; }
+.hero-name { letter-spacing: 2px; }
+.hero-class { letter-spacing: 1px; text-transform: none; }
+@media (max-width: 640px) {
+  .subtitle-zh { font-size: 14px; letter-spacing: .3em; }
+  .big-btn { padding: 13px 24px; }
+  #banner { font-size: clamp(21px, 6.4vw, 30px); }
+  .diff-btn .diff-sub { font-size: 9.5px; line-height: 1.3; }
+  .card .c-band { letter-spacing: .5px; }
+}
+
 </style>
 </head>
 <body>
@@ -427,26 +449,26 @@ h2 { font-size: clamp(22px, 5vw, 34px); font-weight: 900; letter-spacing: 1px; c
         <div id="hp-bar"><div id="hp-lag"></div><div id="hp-fill"></div><span id="hp-label">100 / 100</span></div>
       </div>
       <div id="xp-wrap">
-        <span id="level-label">LV 1</span>
+        <span id="level-label">等级 1</span>
         <div id="xp-bar"><div id="xp-fill"></div></div>
       </div>
     </div>
     <div id="timer-pill">
-      <span id="timer-label">SURVIVE</span>
+      <span id="timer-label">普通</span>
       <span id="timer">00:00</span>
     </div>
     <div id="hud-right">
       <span class="stat-pill" id="kills-label">☠ 0</span>
       <span class="stat-pill gold-pill" id="coins-label">◉ 0</span>
-      <button id="mute-btn" class="icon-btn" title="Sound on/off">♪</button>
-      <button id="pause-btn" class="icon-btn" title="Pause (Esc)">❚❚</button>
+      <button id="mute-btn" class="icon-btn" title="声音开/关">♪</button>
+      <button id="pause-btn" class="icon-btn" title="暂停（Esc）">❚❚</button>
     </div>
     <div id="streak-pill" class="hidden">
-      <span id="streak-text">🔥 15 STREAK</span>
+      <span id="streak-text">🔥 15 连杀</span>
       <div id="streak-bar"><div id="streak-fill"></div></div>
     </div>
     <div id="boss-wrap" class="hidden">
-      <div id="boss-name">BOSS</div>
+      <div id="boss-name">首领</div>
       <div id="boss-bar"><div id="boss-fill"></div></div>
     </div>
     <div id="toast" class="hidden"></div>
@@ -467,20 +489,21 @@ h2 { font-size: clamp(22px, 5vw, 34px); font-weight: 900; letter-spacing: 1px; c
         <div class="skull-badge"><canvas id="menu-crest" width="64" height="64"></canvas></div>
         <div class="menu-title">
           <h1>GRAVEBOUND</h1>
-          <p class="tagline">Survive the cursed night. Feed on souls. Grow eternal.</p>
+          <p class="subtitle-zh">墓 界 求 生</p>
+          <p class="tagline">在诅咒之夜中生存，以灵魂为食，走向永恒。</p>
         </div>
         <div id="menu-coins">◉ 0</div>
       </div>
       <div class="menu-body">
         <div class="hero-card">
           <div class="hero-portrait"><canvas id="hero-canvas" width="128" height="128"></canvas></div>
-          <div class="hero-name">THE GRAVE KNIGHT</div>
-          <div class="hero-class">Soul Harvester</div>
+          <div class="hero-name">墓穴骑士</div>
+          <div class="hero-class">灵魂收割者</div>
           <div class="hero-stats">
-            <div class="hero-stat"><span>♥ Max HP</span><b id="hero-hp">115</b></div>
-            <div class="hero-stat"><span>⚔ Damage</span><b id="hero-dmg">+0%</b></div>
-            <div class="hero-stat"><span>➤ Speed</span><b id="hero-spd">+0%</b></div>
-            <div class="hero-stat"><span>🛡 Armor</span><b id="hero-arm">0</b></div>
+            <div class="hero-stat"><span>♥ 生命上限</span><b id="hero-hp">115</b></div>
+            <div class="hero-stat"><span>⚔ 伤害</span><b id="hero-dmg">+0%</b></div>
+            <div class="hero-stat"><span>➤ 速度</span><b id="hero-spd">+0%</b></div>
+            <div class="hero-stat"><span>🛡 护甲</span><b id="hero-arm">0</b></div>
           </div>
           <div id="best-stats"></div>
           <div id="next-contract"></div>
@@ -489,22 +512,22 @@ h2 { font-size: clamp(22px, 5vw, 34px); font-weight: 900; letter-spacing: 1px; c
           <div id="daily-banner" class="daily-banner hidden"></div>
           <div id="difficulty-row">
             <button id="diff-easy" class="diff-btn diff-easy">
-              <span class="diff-name">🌱 EASY</span><span class="diff-sub">Crypt Novice · gold ×0.85</span>
+              <span class="diff-name">🌱 简单</span><span class="diff-sub">墓穴新手 · 金币 ×0.85</span>
             </button>
             <button id="diff-normal" class="diff-btn diff-normal">
-              <span class="diff-name">⚔ NORMAL</span><span class="diff-sub">Gravebound · gold ×1</span>
+              <span class="diff-name">⚔ 普通</span><span class="diff-sub">墓界求生 · 金币 ×1</span>
             </button>
             <button id="diff-hard" class="diff-btn diff-hard">
-              <span class="diff-name">💀 HARD</span><span class="diff-sub">Nightmare · gold ×1.6</span>
+              <span class="diff-name">💀 困难</span><span class="diff-sub">噩梦 · 金币 ×1.6</span>
             </button>
           </div>
-          <button id="play-btn" class="big-btn">▶&nbsp; PLAY</button>
-          <h2 class="shop-title"><span>ETERNAL UPGRADES</span></h2>
+          <button id="play-btn" class="big-btn">▶&nbsp; 开始游戏</button>
+          <h2 class="shop-title"><span>永恒强化</span></h2>
           <div id="meta-shop"></div>
           <div id="contracts-strip"></div>
-          <p class="controls-hint">Move: <b>WASD</b> / Arrows / Drag &nbsp;·&nbsp; Auto-fire &nbsp;·&nbsp; Reroll: <b>R</b><br>
-          Claim <b>Soul Shrines</b> for Relic Chests · Bosses at <b>3:00</b> &amp; <b>5:00</b><br>
-          <span class="credit">🌙 a Graveyard Shift game</span></p>
+          <p class="controls-hint">移动：<b>WASD</b> / 方向键 / 拖动 &nbsp;·&nbsp; 自动攻击 &nbsp;·&nbsp; 刷新选项：<b>R</b><br>
+          夺取<b>灵魂神龛</b>获得遗物宝箱 · 首领于 <b>3:00</b> 与 <b>5:00</b> 出现<br>
+          <span class="credit">🌙 Graveyard Shift 出品</span></p>
         </div>
       </div>
     </div>
@@ -513,11 +536,11 @@ h2 { font-size: clamp(22px, 5vw, 34px); font-weight: 900; letter-spacing: 1px; c
   <!-- Level up: 3-choice -->
   <div id="levelup" class="overlay hidden">
     <div class="panel">
-      <h2 id="levelup-title" class="levelup-title">✦ LEVEL UP ✦</h2>
-      <p id="levelup-sub" class="levelup-sub">Choose a boon</p>
+      <h2 id="levelup-title" class="levelup-title">✦ 升级 ✦</h2>
+      <p id="levelup-sub" class="levelup-sub">选择一项恩赐</p>
       <div id="cards"></div>
       <div id="levelup-actions">
-        <button id="reroll-btn" class="reroll-btn">🎲 Reroll (2)</button>
+        <button id="reroll-btn" class="reroll-btn">🎲 刷新（2）</button>
       </div>
     </div>
   </div>
@@ -525,10 +548,10 @@ h2 { font-size: clamp(22px, 5vw, 34px); font-weight: 900; letter-spacing: 1px; c
   <!-- Pause -->
   <div id="pause" class="overlay hidden">
     <div class="panel small-panel">
-      <h2>PAUSED</h2>
+      <h2>已暂停</h2>
       <div id="pause-build"></div>
-      <button id="resume-btn" class="big-btn">RESUME</button>
-      <button id="quit-btn" class="ghost-btn">Abandon Run</button>
+      <button id="resume-btn" class="big-btn">继续游戏</button>
+      <button id="quit-btn" class="ghost-btn">放弃本局</button>
     </div>
   </div>
 
@@ -536,13 +559,13 @@ h2 { font-size: clamp(22px, 5vw, 34px); font-weight: 900; letter-spacing: 1px; c
   <div id="gameover" class="overlay hidden">
     <div class="panel small-panel gameover-panel">
       <div class="skull-big">☠</div>
-      <h2 id="gameover-title">YOU DIED</h2>
+      <h2 id="gameover-title">你已倒下</h2>
       <div id="close-call" class="close-call hidden"></div>
       <div id="run-stats"></div>
       <div id="run-breakdown"></div>
       <div id="quick-upgrade" class="hidden"></div>
-      <button id="again-btn" class="big-btn">▶&nbsp; PLAY AGAIN</button>
-      <button id="menu-btn" class="ghost-btn">Main Menu</button>
+      <button id="again-btn" class="big-btn">▶&nbsp; 再来一局</button>
+      <button id="menu-btn" class="ghost-btn">主菜单</button>
     </div>
   </div>
 </div>
@@ -1978,7 +2001,7 @@ function drawMenuCrest(canvas, t) {
 
 // ===== src/weapons.js =====
 // weapons.js — weapon / passive / meta-upgrade definitions and scaling.
-// All player-facing text is English (CrazyGames / Poki audience).
+// 玩家可见文本为简体中文（内部 id/key 不变，存档兼容）。
 
 const MAX_WEAPON_LEVEL = 5;
 const MAX_PASSIVE_LEVEL = 5;
@@ -1986,11 +2009,11 @@ const MAX_PASSIVE_LEVEL = 5;
 // stats(level, evolved) -> combat numbers used by main.js
 const WEAPONS = {
   bolt: {
-    name: 'Soul Bolt',
+    name: '噬魂弹',
     icon: '🔮',
-    tag: 'WEAPON',
-    desc: 'Hurls spectral bolts at the nearest foe.',
-    evolution: { name: 'Void Requiem', icon: '🌌', requires: 'tome', desc: 'Bolts split on impact and pierce the horde.' },
+    tag: '武器',
+    desc: '向最近的敌人射出幽魂飞弹。',
+    evolution: { name: '虚空安魂曲', icon: '🌌', requires: 'tome', desc: '飞弹命中后分裂，并穿透敌群。' },
     stats: (lv, evo) => ({
       damage: 24 + lv * 7 + (evo ? 26 : 0),
       cooldown: Math.max(0.3, 0.66 - lv * 0.06) * (evo ? 0.7 : 1),
@@ -2001,11 +2024,11 @@ const WEAPONS = {
     }),
   },
   orbit: {
-    name: 'Orbit Blades',
+    name: '环刃旋舞',
     icon: '⚔️',
-    tag: 'WEAPON',
-    desc: 'Cursed blades circle you, shredding anything close.',
-    evolution: { name: 'Guillotine Halo', icon: '🩸', requires: 'might', desc: 'A wider, faster halo of executioner blades.' },
+    tag: '武器',
+    desc: '诅咒利刃环绕自身，绞碎靠近的一切。',
+    evolution: { name: '断头光环', icon: '🩸', requires: 'might', desc: '范围更大、转速更快的处刑利刃光环。' },
     stats: (lv, evo) => ({
       damage: 13 + lv * 6 + (evo ? 22 : 0),
       cooldown: 0, // continuous
@@ -2016,11 +2039,11 @@ const WEAPONS = {
     }),
   },
   nova: {
-    name: 'Holy Nova',
+    name: '圣光新星',
     icon: '☀️',
-    tag: 'WEAPON',
-    desc: 'Periodic burst of dawn-light that blasts the horde back.',
-    evolution: { name: 'Dawn of Judgment', icon: '🌅', requires: 'vitality', desc: 'A cataclysmic sunrise that scorches everything near.' },
+    tag: '武器',
+    desc: '周期性爆发黎明之光，击退敌群。',
+    evolution: { name: '审判黎明', icon: '🌅', requires: 'vitality', desc: '灾变般的日出，灼烧周围的一切。' },
     stats: (lv, evo) => ({
       damage: 24 + lv * 12 + (evo ? 45 : 0),
       cooldown: Math.max(1.6, 3.4 - lv * 0.32) * (evo ? 0.75 : 1),
@@ -2029,11 +2052,11 @@ const WEAPONS = {
     }),
   },
   chain: {
-    name: 'Chain Lightning',
+    name: '连锁闪电',
     icon: '⚡',
-    tag: 'WEAPON',
-    desc: 'Lightning arcs between clustered enemies.',
-    evolution: { name: 'Tempest Crown', icon: '⛈️', requires: 'swift', desc: 'A storm that leaps across the entire horde.' },
+    tag: '武器',
+    desc: '闪电在密集的敌人之间跳跃传导。',
+    evolution: { name: '风暴王冠', icon: '⛈️', requires: 'swift', desc: '席卷整个敌群的狂暴风暴。' },
     stats: (lv, evo) => ({
       damage: 19 + lv * 8 + (evo ? 30 : 0),
       cooldown: Math.max(0.7, 1.7 - lv * 0.18) * (evo ? 0.65 : 1),
@@ -2043,11 +2066,11 @@ const WEAPONS = {
     }),
   },
   frost: {
-    name: 'Frost Shards',
+    name: '寒霜碎片',
     icon: '❄️',
-    tag: 'WEAPON',
-    desc: 'A cone of ice shards that slows the horde.',
-    evolution: { name: "Winter's Grasp", icon: '🧊', requires: 'magnet', desc: 'A blizzard fan that nearly freezes enemies solid.' },
+    tag: '武器',
+    desc: '扇形射出冰晶碎片，减速敌群。',
+    evolution: { name: '凛冬之握', icon: '🧊', requires: 'magnet', desc: '扇形暴风雪，几乎将敌人彻底冻结。' },
     stats: (lv, evo) => ({
       damage: 10 + lv * 4 + (evo ? 16 : 0),
       cooldown: Math.max(0.5, 0.95 - lv * 0.08) * (evo ? 0.8 : 1),
@@ -2060,11 +2083,11 @@ const WEAPONS = {
     }),
   },
   mortar: {
-    name: 'Ember Mortar',
+    name: '余烬迫击炮',
     icon: '💣',
-    tag: 'WEAPON',
-    desc: 'Lobs exploding embers that set the ground ablaze.',
-    evolution: { name: 'Hellfire Treasury', icon: '🌋', requires: 'greed', desc: 'Golden hellfire shells with huge burning blasts.' },
+    tag: '武器',
+    desc: '抛射爆炸余烬，点燃地面。',
+    evolution: { name: '地狱火宝库', icon: '🌋', requires: 'greed', desc: '金色地狱火炮弹，爆炸范围巨大并持续燃烧。' },
     stats: (lv, evo) => ({
       damage: 30 + lv * 14 + (evo ? 50 : 0),
       cooldown: Math.max(1.4, 2.6 - lv * 0.22) * (evo ? 0.8 : 1),
@@ -2075,11 +2098,11 @@ const WEAPONS = {
     }),
   },
   scythe: {
-    name: 'Spectral Scythe',
+    name: '幽冥镰刀',
     icon: '🌙',
-    tag: 'WEAPON',
-    desc: 'A spinning scythe that flies out and returns to you.',
-    evolution: { name: "Reaper's Covenant", icon: '💀', requires: 'armor', desc: 'Twin reaper scythes that harvest everything twice.' },
+    tag: '武器',
+    desc: '旋转镰刀飞出后返回自身。',
+    evolution: { name: '死神契约', icon: '💀', requires: 'armor', desc: '双生死神镰刀，两次收割一切。' },
     stats: (lv, evo) => ({
       damage: 18 + lv * 8 + (evo ? 30 : 0),
       cooldown: Math.max(1.0, 1.9 - lv * 0.16) * (evo ? 0.75 : 1),
@@ -2091,31 +2114,31 @@ const WEAPONS = {
 };
 
 const PASSIVES = {
-  might:    { name: 'Blood Might',  icon: '🩸', tag: 'PASSIVE', desc: '+12% damage with all weapons.' },
-  vitality: { name: 'Grave Heart',  icon: '❤️', tag: 'PASSIVE', desc: '+25 max HP and heal 25 now.' },
-  swift:    { name: 'Phantom Boots', icon: '🥾', tag: 'PASSIVE', desc: '+8% movement speed.' },
-  magnet:   { name: 'Soul Magnet',  icon: '🧲', tag: 'PASSIVE', desc: '+45% pickup radius.' },
-  armor:    { name: 'Bone Armor',   icon: '🛡️', tag: 'PASSIVE', desc: 'Take 2 less damage from every hit.' },
-  greed:    { name: 'Gilded Curse', icon: '🪙', tag: 'PASSIVE', desc: '+25% gold from fallen foes.' },
-  regen:    { name: 'Undying Bloom', icon: '🌿', tag: 'PASSIVE', desc: 'Regenerate +0.6 HP per second.' },
-  tome:     { name: 'Arcane Tome',  icon: '📖', tag: 'PASSIVE', desc: 'Weapons recharge 8% faster.' },
+  might:    { name: '鲜血之力',  icon: '🩸', tag: '被动', desc: '所有武器伤害 +12%。' },
+  vitality: { name: '墓穴之心',  icon: '❤️', tag: '被动', desc: '生命上限 +25，并立即回复 25 点生命。' },
+  swift:    { name: '幻影之靴', icon: '🥾', tag: '被动', desc: '移动速度 +8%。' },
+  magnet:   { name: '灵魂磁石',  icon: '🧲', tag: '被动', desc: '拾取范围 +45%。' },
+  armor:    { name: '白骨铠甲',   icon: '🛡️', tag: '被动', desc: '每次受击少受 2 点伤害。' },
+  greed:    { name: '鎏金诅咒', icon: '🪙', tag: '被动', desc: '击杀敌人获得的金币 +25%。' },
+  regen:    { name: '不灭之花', icon: '🌿', tag: '被动', desc: '每秒回复 +0.6 点生命。' },
+  tome:     { name: '奥术典籍',  icon: '📖', tag: '被动', desc: '武器冷却速度 +8%。' },
   // ---- Bullet mods: reshape every projectile you fire ----
-  split:    { name: 'Split Chamber', icon: '🔱', tag: 'BULLET MOD', mod: true, max: 3, desc: '+1 projectile for bolt & shard weapons.' },
-  caliber:  { name: 'Heavy Caliber', icon: '🎯', tag: 'BULLET MOD', mod: true, max: 3, desc: 'Projectiles +35% size and +15% damage, fire 10% slower.' },
-  ricochet: { name: 'Ricochet Rune', icon: '↩️', tag: 'BULLET MOD', mod: true, max: 3, desc: 'Projectiles bounce to a nearby enemy +1 time.' },
-  seeker:   { name: 'Seeker Sigil',  icon: '👁️', tag: 'BULLET MOD', mod: true, max: 3, desc: 'Projectiles curve toward enemies.' },
-  velocity: { name: 'Velocity Charm', icon: '💨', tag: 'BULLET MOD', mod: true, max: 3, desc: '+30% projectile speed and range.' },
-  piercing: { name: 'Piercing Fang', icon: '🗡️', tag: 'BULLET MOD', mod: true, max: 3, desc: 'Projectiles pierce +1 enemy.' },
+  split:    { name: '分裂弹仓', icon: '🔱', tag: '子弹模组', mod: true, max: 3, desc: '飞弹与碎片类武器投射物 +1。' },
+  caliber:  { name: '重型口径', icon: '🎯', tag: '子弹模组', mod: true, max: 3, desc: '投射物体积 +35%、伤害 +15%，射速 -10%。' },
+  ricochet: { name: '跳弹符文', icon: '↩️', tag: '子弹模组', mod: true, max: 3, desc: '投射物可向附近敌人弹跳 +1 次。' },
+  seeker:   { name: '追踪印记',  icon: '👁️', tag: '子弹模组', mod: true, max: 3, desc: '投射物会向敌人弯曲追踪。' },
+  velocity: { name: '疾风护符', icon: '💨', tag: '子弹模组', mod: true, max: 3, desc: '投射物速度与射程 +30%。' },
+  piercing: { name: '穿透之牙', icon: '🗡️', tag: '子弹模组', mod: true, max: 3, desc: '投射物穿透敌人 +1。' },
 };
 
 // Permanent (meta) upgrades bought with gold on the main menu.
 const META_UPGRADES = {
-  power:     { name: 'Power',     icon: '⚔️', desc: '+6% damage per rank',      baseCost: 40 },
-  vitality:  { name: 'Vitality',  icon: '❤️', desc: '+12 max HP per rank',      baseCost: 40 },
-  swiftness: { name: 'Swiftness', icon: '🥾', desc: '+3% move speed per rank',  baseCost: 35 },
-  greed:     { name: 'Greed',     icon: '🪙', desc: '+10% gold per rank',       baseCost: 50 },
-  magnet:    { name: 'Magnet',    icon: '🧲', desc: '+12% pickup radius / rank', baseCost: 30 },
-  armor:     { name: 'Armor',     icon: '🛡️', desc: '-1 damage taken per rank', baseCost: 60 },
+  power:     { name: '力量',     icon: '⚔️', desc: '每级伤害 +6%',      baseCost: 40 },
+  vitality:  { name: '活力',  icon: '❤️', desc: '每级生命上限 +12',      baseCost: 40 },
+  swiftness: { name: '迅捷', icon: '🥾', desc: '每级移动速度 +3%',  baseCost: 35 },
+  greed:     { name: '贪婪',     icon: '🪙', desc: '每级金币 +10%',       baseCost: 50 },
+  magnet:    { name: '磁力',    icon: '🧲', desc: '每级拾取范围 +12%', baseCost: 30 },
+  armor:     { name: '护甲',     icon: '🛡️', desc: '每级受击伤害 -1', baseCost: 60 },
 };
 const META_MAX_RANK = 10;
 
@@ -2137,24 +2160,24 @@ const WEAPON_COLORS = {
 // Concrete per-level stat delta string so upgrade cards never feel generic.
 function weaponUpgradeDesc(key, nextLv) {
   const def = WEAPONS[key];
-  if (!def) return 'Stronger attacks.';
+  if (!def) return '攻击更强。';
   const prev = def.stats(nextLv - 1, false);
   const next = def.stats(nextLv, false);
   const parts = [];
-  if (next.damage > prev.damage) parts.push(`DMG ${prev.damage}→${next.damage}`);
+  if (next.damage > prev.damage) parts.push(`伤害 ${prev.damage}→${next.damage}`);
   if ((next.count || 0) > (prev.count || 0)) {
-    const unit = { bolt: 'Bolt', orbit: 'Blade', chain: 'Arc', frost: 'Shard', mortar: 'Shell', scythe: 'Scythe' }[key] || 'Hit';
+    const unit = { bolt: '发飞弹', orbit: '把利刃', chain: '道电弧', frost: '枚碎片', mortar: '发炮弹', scythe: '把镰刀' }[key] || '次攻击';
     parts.push(`+${next.count - prev.count} ${unit}`);
   }
-  if ((next.pierce || 0) > (prev.pierce || 0)) parts.push(`+${next.pierce - prev.pierce} Pierce`);
-  if (key === 'orbit' && next.radius > prev.radius) parts.push(`Wider & faster halo`);
-  else if ((key === 'nova' || key === 'mortar') && next.radius > prev.radius) parts.push(`+${next.radius - prev.radius} Area`);
-  if ((next.burnDps || 0) > (prev.burnDps || 0)) parts.push(`+${next.burnDps - prev.burnDps} Burn/s`);
+  if ((next.pierce || 0) > (prev.pierce || 0)) parts.push(`穿透 +${next.pierce - prev.pierce}`);
+  if (key === 'orbit' && next.radius > prev.radius) parts.push(`光环更大、转速更快`);
+  else if ((key === 'nova' || key === 'mortar') && next.radius > prev.radius) parts.push(`范围 +${next.radius - prev.radius}`);
+  if ((next.burnDps || 0) > (prev.burnDps || 0)) parts.push(`燃烧伤害 +${next.burnDps - prev.burnDps}/秒`);
   if (prev.cooldown > 0 && next.cooldown < prev.cooldown) {
     const pct = Math.round((1 - next.cooldown / prev.cooldown) * 100);
-    if (pct >= 4) parts.push(`${pct}% faster`);
+    if (pct >= 4) parts.push(`冷却快 ${pct}%`);
   }
-  return parts.join(' · ') || 'Stronger and faster.';
+  return parts.join(' · ') || '更强、更快。';
 }
 
 // Lookup which weapon evolves with a given passive key.
@@ -2167,14 +2190,14 @@ function weaponForPassive(passiveKey) {
 
 // Achievements-lite Contracts: concrete short & medium-term run goals with gold rewards.
 const CONTRACTS = [
-  { id: 'first_blood',    name: 'First Blood',    icon: '⚔️', desc: 'Slay 50 foes in one run',         reward: 30 },
-  { id: 'shrine_seeker',  name: 'Shrine Seeker',  icon: '🗿', desc: 'Claim a Soul Shrine',             reward: 40 },
-  { id: 'grave_survivor', name: 'Night Watch',    icon: '⏳', desc: 'Survive for 2:00',                reward: 45 },
-  { id: 'soul_ascendant', name: 'Soul Ascendant', icon: '✦',  desc: 'Reach Level 10 in one run',       reward: 50 },
-  { id: 'reaper_streak',  name: "Reaper's Fury",  icon: '🔥', desc: 'Reach a 40-kill streak',          reward: 60 },
-  { id: 'awakened',       name: 'Awakened Relic', icon: '★',  desc: 'Evolve any weapon',               reward: 100 },
-  { id: 'kingslayer',     name: 'Kingslayer',     icon: '👑', desc: 'Defeat Morvath, the Grave King',  reward: 120 },
-  { id: 'night_eternal',  name: 'Night Eternal',  icon: '🌙', desc: 'Survive for 6:00',                reward: 150 },
+  { id: 'first_blood',    name: '第一滴血',    icon: '⚔️', desc: '单局击杀 50 名敌人',         reward: 30 },
+  { id: 'shrine_seeker',  name: '神龛探寻者',  icon: '🗿', desc: '夺取一座灵魂神龛',             reward: 40 },
+  { id: 'grave_survivor', name: '守夜人',    icon: '⏳', desc: '生存 2:00',                reward: 45 },
+  { id: 'soul_ascendant', name: '灵魂升华', icon: '✦',  desc: '单局达到 10 级',       reward: 50 },
+  { id: 'reaper_streak',  name: '死神之怒',  icon: '🔥', desc: '达成 40 连杀',          reward: 60 },
+  { id: 'awakened',       name: '觉醒遗物', icon: '★',  desc: '进化任意一件武器',               reward: 100 },
+  { id: 'kingslayer',     name: '弑王者',     icon: '👑', desc: '击败墓王莫瓦斯',  reward: 120 },
+  { id: 'night_eternal',  name: '永夜',  icon: '🌙', desc: '生存 6:00',                reward: 150 },
 ];
 
 // ===== src/save.js =====
@@ -2563,7 +2586,7 @@ class UI {
     for (const [k, btn] of Object.entries(this.el.diffBtns)) {
       if (k === key) btn.classList.add('selected'); else btn.classList.remove('selected');
     }
-    this.el.timerLabel.textContent = key.toUpperCase();
+    this.el.timerLabel.textContent = ({ easy: '简单', normal: '普通', hard: '困难' })[key] || key;
   }
 
   setMuted(muted) {
@@ -2592,12 +2615,12 @@ class UI {
       this.el.dailyBanner.classList.remove('hidden');
       this.el.dailyBanner.classList.toggle('claimed', !available);
       this.el.dailyBanner.textContent = available
-        ? '☀ DAILY BONUS: first run today earns DOUBLE GOLD!'
-        : '☀ Daily bonus claimed — come back tomorrow for double gold!';
+        ? '☀ 每日奖励：今日首局金币翻倍！'
+        : '☀ 每日奖励已领取 — 明天再来领双倍金币！';
     }
     this.el.bestStats.textContent = save.runs > 0
-      ? `Best: ${formatTime(save.bestTime)} · ${save.bestKills} kills · ${save.runs} runs`
-      : 'No runs yet. The graveyard awaits.';
+      ? `最佳：${formatTime(save.bestTime)} · 击杀 ${save.bestKills} · 共 ${save.runs} 局`
+      : '尚未出战，墓园正在等待你。';
     this._renderContracts(save);
     this._renderShop(save);
   }
@@ -2609,21 +2632,21 @@ class UI {
     if (this.el.nextContract) {
       if (next) {
         this.el.nextContract.innerHTML =
-          `<div class="nc-head"><span>🏆 CONTRACT</span><b>${doneCount}/${CONTRACTS.length}</b></div>` +
+          `<div class="nc-head"><span>🏆 契约</span><b>${doneCount}/${CONTRACTS.length}</b></div>` +
           `<div class="nc-name">${next.icon} ${next.name}</div>` +
           `<div class="nc-desc">${next.desc} · <b class="nc-gold">+${next.reward} ◉</b></div>`;
       } else {
         this.el.nextContract.innerHTML =
-          `<div class="nc-head"><span>🏆 CONTRACTS</span><b>${doneCount}/${CONTRACTS.length}</b></div>` +
-          `<div class="nc-name">★ All Contracts Claimed!</div>`;
+          `<div class="nc-head"><span>🏆 契约</span><b>${doneCount}/${CONTRACTS.length}</b></div>` +
+          `<div class="nc-name">★ 全部契约已完成！</div>`;
       }
     }
     if (this.el.contractsStrip) {
       this.el.contractsStrip.innerHTML =
-        `<div class="cs-label">CONTRACTS ${doneCount}/${CONTRACTS.length}</div><div class="cs-pills">` +
+        `<div class="cs-label">契约 ${doneCount}/${CONTRACTS.length}</div><div class="cs-pills">` +
         CONTRACTS.map((c) => {
           const done = !!doneMap[c.id];
-          return `<span class="cs-pill ${done ? 'done' : ''}" title="${c.name}: ${c.desc} (+${c.reward} gold)">${c.icon}</span>`;
+          return `<span class="cs-pill ${done ? 'done' : ''}" title="${c.name}：${c.desc}（+${c.reward} 金币）">${c.icon}</span>`;
         }).join('') + '</div>';
     }
   }
@@ -2647,7 +2670,7 @@ class UI {
         `<div class="m-desc">${def.desc}</div>` +
         `<div class="m-pips">${pips}</div>`;
       const btn = document.createElement('button');
-      btn.textContent = maxed ? 'MAX' : `◉ ${cost}`;
+      btn.textContent = maxed ? '已满级' : `◉ ${cost}`;
       btn.disabled = maxed || save.gold < cost;
       btn.addEventListener('click', () => this.h.onBuy(key));
       item.appendChild(btn);
@@ -2669,7 +2692,7 @@ class UI {
     const xpFrac = Math.min(1, s.xp / Math.max(1, s.xpNext));
     this.el.xpFill.style.width = `${xpFrac * 100}%`;
     if (this.el.xpBar) this.el.xpBar.classList.toggle('near-full', xpFrac >= 0.82);
-    this.el.levelLabel.textContent = `LV ${s.level}`;
+    this.el.levelLabel.textContent = `等级 ${s.level}`;
     const hpFrac = Math.max(0, Math.min(1, s.hp / Math.max(1, s.maxHp)));
     this.el.hpFill.style.width = `${hpFrac * 100}%`;
     if (this.el.hpLag) {
@@ -2765,18 +2788,18 @@ class UI {
   showLevelUp(cards, opts = {}) {
     const isChest = opts.source === 'chest';
     this.el.levelup.classList.toggle('chest-mode', isChest);
-    if (this.el.levelupTitle) this.el.levelupTitle.textContent = isChest ? '✦ RELIC CHEST ✦' : '✦ LEVEL UP ✦';
-    if (this.el.levelupSub) this.el.levelupSub.textContent = isChest ? 'Bonus Gold & HP · Claim your relic' : 'Choose a boon';
+    if (this.el.levelupTitle) this.el.levelupTitle.textContent = isChest ? '✦ 遗物宝箱 ✦' : '✦ 升级 ✦';
+    if (this.el.levelupSub) this.el.levelupSub.textContent = isChest ? '额外金币与生命 · 领取你的遗物' : '选择一项恩赐';
     if (this.el.rerollBtn) {
       const left = typeof opts.rerollsLeft === 'number' ? opts.rerollsLeft : 0;
-      this.el.rerollBtn.textContent = left > 0 ? `🎲 Reroll (${left}) · R` : '🎲 No Rerolls Left';
+      this.el.rerollBtn.textContent = left > 0 ? `🎲 刷新（${left}）· R` : '🎲 刷新次数已用完';
       this.el.rerollBtn.disabled = left <= 0;
     }
     this.el.cards.innerHTML = '';
     cards.forEach((card, i) => {
       const el = document.createElement('div');
       const rarity = card.evolution ? 'evolution'
-        : card.kind === 'weapon' && card.tag.startsWith('NEW') ? 'rarity-weapon'
+        : card.kind === 'weapon' && card.tag.startsWith('新') ? 'rarity-weapon'
         : card.kind === 'weapon' ? 'rarity-upgrade'
         : card.mod ? 'rarity-mod'
         : card.kind === 'passive' ? 'rarity-passive' : 'rarity-blessing';
@@ -2790,7 +2813,7 @@ class UI {
         `<div class="c-name">${card.name}</div>` +
         `<div class="c-desc">${card.desc}</div>` +
         synHtml +
-        `<div class="c-key">Press ${i + 1}</div>`;
+        `<div class="c-key">按 ${i + 1} 键选择</div>`;
       el.addEventListener('click', () => this.h.onCard(i));
       this.el.cards.appendChild(el);
     });
@@ -2825,25 +2848,25 @@ class UI {
       : '';
     this.el.runStats.innerHTML =
       `<div class="stats-grid">` +
-        `<div class="stat-cell"><span>⏱ Survived</span><b>${formatTime(stats.time)}</b></div>` +
-        `<div class="stat-cell"><span>⭐ Level</span><b>${stats.level}</b></div>` +
-        `<div class="stat-cell"><span>☠ Kills</span><b>${stats.kills}</b></div>` +
-        `<div class="stat-cell"><span>◉ Gold</span><b>+${stats.coins}</b></div>` +
-        `<div class="stat-cell"><span>🔥 Best Streak</span><b>${stats.maxStreak || 0}</b></div>` +
-        `<div class="stat-cell"><span>🗿 Shrines</span><b>${stats.shrinesClaimed || 0}</b></div>` +
+        `<div class="stat-cell"><span>⏱ 生存时间</span><b>${formatTime(stats.time)}</b></div>` +
+        `<div class="stat-cell"><span>⭐ 等级</span><b>${stats.level}</b></div>` +
+        `<div class="stat-cell"><span>☠ 击杀</span><b>${stats.kills}</b></div>` +
+        `<div class="stat-cell"><span>◉ 金币</span><b>+${stats.coins}</b></div>` +
+        `<div class="stat-cell"><span>🔥 最高连杀</span><b>${stats.maxStreak || 0}</b></div>` +
+        `<div class="stat-cell"><span>🗿 神龛</span><b>${stats.shrinesClaimed || 0}</b></div>` +
       `</div>` +
-      (stats.dailyBonus ? '<div class="new-best">☀ DAILY BONUS ×2 GOLD APPLIED!</div>' : '') +
-      (stats.newBest ? '<div class="new-best">✦ NEW BEST RUN! ✦</div>' : '') +
+      (stats.dailyBonus ? '<div class="new-best">☀ 每日奖励：金币 ×2 已生效！</div>' : '') +
+      (stats.newBest ? '<div class="new-best">✦ 刷新最佳纪录！ ✦</div>' : '') +
       contractsHtml;
 
     if (this.el.runBreakdown) {
       const list = stats.breakdown || [];
       if (list.length) {
         this.el.runBreakdown.innerHTML =
-          `<div class="bd-title">BUILD &amp; DAMAGE SHARE · ${stats.difficulty}</div>` +
+          `<div class="bd-title">构筑与伤害占比 · ${stats.difficulty}</div>` +
           list.map((w) =>
             `<div class="bd-row">` +
-              `<span class="bd-name">${w.icon} ${w.name} <em>${w.evolved ? '★' : 'Lv' + w.level}</em></span>` +
+              `<span class="bd-name">${w.icon} ${w.name} <em>${w.evolved ? '★' : '等级 ' + w.level}</em></span>` +
               `<div class="bd-bar"><div class="bd-fill" style="width:${Math.max(4, w.pct)}%;background:${w.color}"></div></div>` +
               `<b class="bd-pct">${w.pct}%</b>` +
             `</div>`,
@@ -2860,10 +2883,10 @@ class UI {
         this.el.quickUpgrade.innerHTML = '';
         const info = document.createElement('div');
         info.className = 'qu-info';
-        info.innerHTML = `<span class="qu-tag">⚡ QUICK UPGRADE · Bank: ◉ ${stats.totalGold}</span><b>${u.icon} ${u.name} Lv ${u.rank}</b>`;
+        info.innerHTML = `<span class="qu-tag">⚡ 快速强化 · 存款：◉ ${stats.totalGold}</span><b>${u.icon} ${u.name} 等级 ${u.rank}</b>`;
         const btn = document.createElement('button');
         btn.className = 'qu-btn';
-        btn.textContent = `BUY ◉ ${u.cost}`;
+        btn.textContent = `购买 ◉ ${u.cost}`;
         btn.addEventListener('click', () => this.h.onQuickBuy && this.h.onQuickBuy(u.key));
         this.el.quickUpgrade.appendChild(info);
         this.el.quickUpgrade.appendChild(btn);
@@ -2875,8 +2898,8 @@ class UI {
     if (this.el.menuBtn) {
       const n = stats.affordableCount || 0;
       this.el.menuBtn.textContent = n > 0
-        ? `Main Menu · ${n} Upgrade${n > 1 ? 's' : ''} Ready!`
-        : 'Main Menu';
+        ? `主菜单 · ${n} 项强化可购买！`
+        : '主菜单';
       this.el.menuBtn.classList.toggle('has-upgrades', n > 0);
     }
     this.el.gameover.classList.remove('hidden');
@@ -2977,10 +3000,10 @@ let vignetteGrad = null, vignetteW = 0, vignetteH = 0;
 const heroPortraitEl = document.getElementById('hero-canvas');
 const menuCrestEl = document.getElementById('menu-crest');
 const STREAK_TIERS = [
-  { min: 25,  label: 'SLAUGHTER', color: '#2ee6c8', spd: 0.05, crit: 0.02 },
-  { min: 50,  label: 'RAMPAGE',   color: '#ffd60a', spd: 0.08, crit: 0.04 },
-  { min: 100, label: 'REAPER',    color: '#ff8500', spd: 0.11, crit: 0.06 },
-  { min: 200, label: 'CATACLYSM', color: '#ff4757', spd: 0.14, crit: 0.08 },
+  { min: 25,  label: '屠戮', color: '#2ee6c8', spd: 0.05, crit: 0.02 },
+  { min: 50,  label: '狂怒',   color: '#ffd60a', spd: 0.08, crit: 0.04 },
+  { min: 100, label: '收割者',    color: '#ff8500', spd: 0.11, crit: 0.06 },
+  { min: 200, label: '灾变', color: '#ff4757', spd: 0.14, crit: 0.08 },
 ];
 function currentStreakTierObj() {
   return streakTier > 0 ? STREAK_TIERS[streakTier - 1] : null;
@@ -3117,9 +3140,9 @@ function inputVector() {
 
 // ---------------------------------------------------------------- spawning
 const DIFFICULTIES = {
-  easy:   { label: 'EASY',   hp: 0.72, dmg: 0.7,  speed: 0.92, spawn: 0.8,  gold: 0.85, xp: 1.05, boss: 0.75 },
-  normal: { label: 'NORMAL', hp: 1,    dmg: 1,    speed: 1,    spawn: 1,    gold: 1,    xp: 1,    boss: 1 },
-  hard:   { label: 'HARD',   hp: 1.45, dmg: 1.35, speed: 1.08, spawn: 1.25, gold: 1.6,  xp: 1.2,  boss: 1.5 },
+  easy:   { label: '简单',   hp: 0.72, dmg: 0.7,  speed: 0.92, spawn: 0.8,  gold: 0.85, xp: 1.05, boss: 0.75 },
+  normal: { label: '普通', hp: 1,    dmg: 1,    speed: 1,    spawn: 1,    gold: 1,    xp: 1,    boss: 1 },
+  hard:   { label: '困难',   hp: 1.45, dmg: 1.35, speed: 1.08, spawn: 1.25, gold: 1.6,  xp: 1.2,  boss: 1.5 },
 };
 const diffCfg = () => DIFFICULTIES[save.difficulty] || DIFFICULTIES.normal;
 
@@ -3199,7 +3222,7 @@ function spawnShrine() {
     maxTtl: 34,
     seed: Math.random() * Math.PI * 2,
   };
-  ui.banner('🗿 SOUL SHRINE MANIFESTS — HOLD THE RING 🗿', 2300);
+  ui.banner('🗿 灵魂神龛现身 — 守住法阵 🗿', 2300);
   ringFx(activeShrine.x, activeShrine.y, 130, '#2ee6c8');
   sound.shrineTick(0.15);
 }
@@ -3227,7 +3250,7 @@ function updateShrine(dt) {
       shrinesClaimed++;
       vacuumTimer = 3.2;
       player.hp = Math.min(player.maxHp, player.hp + 20);
-      floatText(s.x, s.y - 44, 'SOUL VACUUM! +20 HP', '#2ee6c8', 20);
+      floatText(s.x, s.y - 44, '灵魂虹吸！生命 +20', '#2ee6c8', 20);
       for (let i = 0; i < 6; i++) {
         const a = (i / 6) * Math.PI * 2;
         dropPickup('coin', s.x + Math.cos(a) * 34, s.y + Math.sin(a) * 34, randInt(3, 6));
@@ -3264,7 +3287,7 @@ function updateSpawner(dt) {
   if (time >= nextEliteAt) {
     nextEliteAt += 60;
     if (Math.abs(time - nextBossAt) > 20) {
-      ui.banner('⚠ THE HORDE SURGES ⚠');
+      ui.banner('⚠ 敌群汹涌来袭 ⚠');
       sound.bossAlarm();
       const n = 5 + Math.floor(time / 60) * 2;
       for (let i = 0; i < n; i++) {
@@ -3280,7 +3303,7 @@ function updateSpawner(dt) {
     nextBossAt = time < 300 ? 300 : nextBossAt + 180;
     const pos = spawnPosition();
     activeBoss = spawnEnemy('boss', pos.x, pos.y, { flatHp: 1180 * (1 + (bossCount - 1) * 1.45) * (1 + time / 600) * diffCfg().boss });
-    ui.banner(bossCount === 1 ? '☠ MORVATH, THE GRAVE KING ☠' : '☠ THE GRAVE KING RETURNS ☠', 3000);
+    ui.banner(bossCount === 1 ? '☠ 墓王莫瓦斯 ☠' : '☠ 墓王再度降临 ☠', 3000);
     sound.bossAlarm();
     sound.setMusicIntensity(2);
     shake = Math.max(shake, 12);
@@ -3491,7 +3514,7 @@ function checkContracts() {
       runContracts.push(c);
       changed = true;
       sound.contract();
-      ui.toast(`${c.icon} CONTRACT: ${c.name.toUpperCase()} · +${c.reward} ◉`);
+      ui.toast(`${c.icon} 契约完成：${c.name} · +${c.reward} ◉`);
     }
   }
   if (changed) storeSave(save);
@@ -3525,7 +3548,7 @@ function killEnemy(e) {
     dropPickup('chest', x, y, 0);
     for (let i = 0; i < 10; i++) dropPickup('coin', x + rand(-50, 50), y + rand(-50, 50), randInt(4, 9));
     dropPickup('heart', x + 40, y, 40);
-    ui.banner('☠ THE GRAVE KING FALLS ☠', 2600);
+    ui.banner('☠ 墓王已被击倒 ☠', 2600);
     sound.bossDown();
     sound.setMusicIntensity(1);
     shake = Math.max(shake, 14);
@@ -3918,7 +3941,7 @@ function collectPickup(p) {
     sound.coin();
   } else if (p.kind === 'heart') {
     player.hp = Math.min(player.maxHp, player.hp + p.value);
-    floatText(player.x, player.y - 30, `+${p.value} HP`, '#7bf1a8', 16);
+    floatText(player.x, player.y - 30, `生命 +${p.value}`, '#7bf1a8', 16);
     burst(player.x, player.y, 12, '#7bf1a8', 150, 4, 0.5);
     sound.chest();
   } else if (p.kind === 'chest') {
@@ -3927,8 +3950,8 @@ function collectPickup(p) {
     player.hp = Math.min(player.maxHp, player.hp + 15);
     pendingLevels++;
     pendingChestLevels++;
-    floatText(player.x, player.y - 36, `+${bonusGold} ◉ · +15 HP`, '#ffd60a', 18);
-    ui.banner('✦ RELIC CHEST UNLOCKED ✦', 1800);
+    floatText(player.x, player.y - 36, `+${bonusGold} ◉ · 生命 +15`, '#ffd60a', 18);
+    ui.banner('✦ 遗物宝箱已开启 ✦', 1800);
     sound.chest();
     burst(player.x, player.y, 40, '#ffd60a', 300, 5, 0.8, 'spark');
   }
@@ -3942,9 +3965,9 @@ function buildCards(isChest = false) {
     if (w.level >= MAX_WEAPON_LEVEL && !w.evolved && (passives[def.evolution.requires] || 0) >= 1) {
       options.push({
         kind: 'evolve', key, evolution: true, icon: def.evolution.icon,
-        tag: '★ EVOLUTION ★', name: def.evolution.name,
-        desc: `${def.name} ascends. ${def.evolution.desc}`,
-        synergy: `Paired: ${PASSIVES[def.evolution.requires].name}`,
+        tag: '★ 武器进化 ★', name: def.evolution.name,
+        desc: `${def.name} 升华进化。${def.evolution.desc}`,
+        synergy: `进化搭档：${PASSIVES[def.evolution.requires].name}`,
         synergyActive: true,
       });
     }
@@ -3956,18 +3979,18 @@ function buildCards(isChest = false) {
     const reqDef = PASSIVES[reqKey];
     const hasPair = (passives[reqKey] || 0) >= 1;
     const synText = hasPair
-      ? `★ SYNERGY READY · ${reqDef.icon} ${reqDef.name} → ${def.evolution.name}`
-      : `Evolves w/ ${reqDef.icon} ${reqDef.name}`;
+      ? `★ 进化条件就绪 · ${reqDef.icon} ${reqDef.name} → ${def.evolution.name}`
+      : `搭配 ${reqDef.icon} ${reqDef.name} 可进化`;
     if (!owned && Object.keys(weapons).length < 5) {
       pool.push({
-        kind: 'weapon', key, icon: def.icon, tag: 'NEW WEAPON', name: def.name,
+        kind: 'weapon', key, icon: def.icon, tag: '新武器', name: def.name,
         desc: def.desc, synergy: synText, synergyActive: hasPair,
         weight: isChest ? 3.4 : 3,
       });
     } else if (owned && owned.level < MAX_WEAPON_LEVEL) {
       const nextLv = owned.level + 1;
       pool.push({
-        kind: 'weapon', key, icon: def.icon, tag: `WEAPON · LV ${owned.level} → ${nextLv}`,
+        kind: 'weapon', key, icon: def.icon, tag: `武器 · 等级 ${owned.level} → ${nextLv}`,
         name: owned.evolved ? def.evolution.name : def.name,
         desc: weaponUpgradeDesc(key, nextLv),
         synergy: owned.evolved ? '' : synText,
@@ -3986,14 +4009,14 @@ function buildCards(isChest = false) {
         const ownsWeapon = !!weapons[pairWeaponKey] && !weapons[pairWeaponKey].evolved;
         synActive = ownsWeapon;
         synText = ownsWeapon
-          ? `★ EVOLVES ${wDef.icon} ${wDef.name} → ${wDef.evolution.name}`
-          : `Pairs w/ ${wDef.icon} ${wDef.name}`;
+          ? `★ 可进化 ${wDef.icon} ${wDef.name} → ${wDef.evolution.name}`
+          : `可搭配 ${wDef.icon} ${wDef.name}`;
       }
       pool.push({
         kind: 'passive', key, icon: def.icon, mod: !!def.mod,
         tag: def.mod
-          ? (lv === 0 ? 'BULLET MOD' : `BULLET MOD · LV ${lv} → ${lv + 1}`)
-          : (lv === 0 ? 'NEW PASSIVE' : `PASSIVE · LV ${lv} → ${lv + 1}`),
+          ? (lv === 0 ? '子弹模组' : `子弹模组 · 等级 ${lv} → ${lv + 1}`)
+          : (lv === 0 ? '新被动' : `被动 · 等级 ${lv} → ${lv + 1}`),
         name: def.name, desc: def.desc,
         synergy: synText, synergyActive: synActive,
         weight: (def.mod ? 1.7 : 1) * (synActive && lv === 0 ? 1.85 : 1),
@@ -4016,8 +4039,8 @@ function buildCards(isChest = false) {
   }
   while (cards.length < 3) {
     cards.push(cards.length % 2 === 0
-      ? { kind: 'heal', icon: '❤️', tag: 'BLESSING', name: 'Second Wind', desc: 'Heal 50 HP right now.' }
-      : { kind: 'gold', icon: '🪙', tag: 'BLESSING', name: 'Grave Tithe', desc: 'Gain 60 gold for eternal upgrades.' });
+      ? { kind: 'heal', icon: '❤️', tag: '祝福', name: '第二春', desc: '立即回复 50 点生命。' }
+      : { kind: 'gold', icon: '🪙', tag: '祝福', name: '墓园什一税', desc: '获得 60 金币，用于永恒强化。' });
   }
   return cards;
 }
@@ -4075,7 +4098,7 @@ function chooseCard(index) {
   } else if (card.kind === 'evolve') {
     weapons[card.key].evolved = true;
     sound.evolve();
-    ui.banner(`★ ${WEAPONS[card.key].evolution.name.toUpperCase()} ★`, 2400);
+    ui.banner(`★ ${WEAPONS[card.key].evolution.name} ★`, 2400);
     burst(player.x, player.y, 60, '#ffd60a', 360, 6, 0.9, 'spark');
     pillarFx(player.x, player.y);
     ringFx(player.x, player.y, 170, '#ffd60a', 'nova');
@@ -4210,7 +4233,7 @@ function updateEnemies(dt) {
     if (e.isBoss) {
       if (!e.enraged && e.hp < e.maxHp * 0.5) {
         e.enraged = true;
-        ui.banner('☠ MORVATH UNLEASHES HIS WRATH ☠', 2000);
+        ui.banner('☠ 莫瓦斯释放怒火 ☠', 2000);
         ringFx(e.x, e.y, 190, '#ff2e4d', 'nova');
         sound.bossAlarm();
         shake = Math.max(shake, 8);
@@ -4544,9 +4567,9 @@ function render() {
     // Clean label above shrine
     ctx.save();
     ctx.textAlign = 'center';
-    ctx.font = '900 13px "Arial Rounded MT Bold", Verdana, sans-serif';
+    ctx.font = '900 13px "Arial Rounded MT Bold", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", Verdana, sans-serif';
     ctx.lineWidth = 3.5; ctx.strokeStyle = '#17102a';
-    const lbl = inside ? `CHARGING ${Math.round(s.progress * 100)}%` : `SOUL SHRINE · ${Math.ceil(s.ttl)}s`;
+    const lbl = inside ? `充能中 ${Math.round(s.progress * 100)}%` : `灵魂神龛 · ${Math.ceil(s.ttl)}秒`;
     ctx.strokeText(lbl, s.x, s.y - 78);
     ctx.fillStyle = inside ? '#80ffdb' : '#f6ecd7';
     ctx.fillText(lbl, s.x, s.y - 78);
@@ -4928,7 +4951,7 @@ function render() {
   for (let i = 0; i < texts.count; i++) {
     const t = texts.items[i];
     ctx.globalAlpha = Math.min(1, t.life / 0.4);
-    ctx.font = `900 ${Math.round((t.size + 2) * (1 + (t.pop || 0) * 0.55))}px "Arial Rounded MT Bold", Verdana, sans-serif`;
+    ctx.font = `900 ${Math.round((t.size + 2) * (1 + (t.pop || 0) * 0.55))}px "Arial Rounded MT Bold", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", Verdana, sans-serif`;
     ctx.lineWidth = 4;
     ctx.strokeStyle = '#17102a';
     ctx.strokeText(t.value, t.x, t.y);
@@ -4995,18 +5018,18 @@ function render() {
       ctx.closePath(); ctx.fill();
       ctx.restore();
       ctx.textAlign = 'center';
-      ctx.font = '900 11px "Arial Rounded MT Bold", Verdana, sans-serif';
+      ctx.font = '900 11px "Arial Rounded MT Bold", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", Verdana, sans-serif';
       ctx.lineWidth = 3; ctx.strokeStyle = '#17102a';
       ctx.strokeText(label, 0, 22);
       ctx.fillStyle = color;
       ctx.fillText(label, 0, 22);
       ctx.restore();
     };
-    if (activeBoss && activeBoss.hp > 0) drawEdgePointer(activeBoss.x, activeBoss.y, '#ff4757', 'BOSS');
-    if (activeShrine) drawEdgePointer(activeShrine.x, activeShrine.y, '#2ee6c8', 'SHRINE');
+    if (activeBoss && activeBoss.hp > 0) drawEdgePointer(activeBoss.x, activeBoss.y, '#ff4757', '首领');
+    if (activeShrine) drawEdgePointer(activeShrine.x, activeShrine.y, '#2ee6c8', '神龛');
     for (let i = 0; i < pickups.count; i++) {
       const p = pickups.items[i];
-      if (p.kind === 'chest') { drawEdgePointer(p.x, p.y, '#ffd60a', 'CHEST'); break; }
+      if (p.kind === 'chest') { drawEdgePointer(p.x, p.y, '#ffd60a', '宝箱'); break; }
     }
   }
 }
@@ -5040,9 +5063,9 @@ function refreshHUD(force) {
     hp: player.hp, maxHp: player.maxHp,
     time, kills, coins: Math.floor(runCoins),
     loadout: { weapons: weaponSlots, passives: passiveSlots },
-    streak: streak >= 12 ? { count: streak, label: tier ? tier.label : 'STREAK', color: tier ? tier.color : '#f6ecd7', frac: clamp(streakTimer / 3.2, 0, 1) } : null,
+    streak: streak >= 12 ? { count: streak, label: tier ? tier.label : '连杀', color: tier ? tier.color : '#f6ecd7', frac: clamp(streakTimer / 3.2, 0, 1) } : null,
     boss: activeBoss && activeBoss.hp > 0
-      ? { name: activeBoss.enraged ? '☠ MORVATH · ENRAGED ☠' : '☠ MORVATH, THE GRAVE KING ☠', hp: activeBoss.hp, maxHp: activeBoss.maxHp }
+      ? { name: activeBoss.enraged ? '☠ 莫瓦斯 · 狂怒 ☠' : '☠ 墓王莫瓦斯 ☠', hp: activeBoss.hp, maxHp: activeBoss.maxHp }
       : null,
   });
 }
@@ -5061,7 +5084,7 @@ function startRun() {
   resetRun();
   state = 'playing';
   ui.showHUD();
-  ui.banner(dailyBonus ? '☀ DAILY BONUS: DOUBLE GOLD ☀' : `SURVIVE THE NIGHT · ${diffCfg().label}`, 1900);
+  ui.banner(dailyBonus ? '☀ 每日奖励：金币翻倍 ☀' : `活过这个夜晚 · ${diffCfg().label}`, 1900);
   refreshHUD(true);
 }
 
@@ -5074,14 +5097,14 @@ function pauseGame() {
   for (const [key, w] of Object.entries(weapons)) {
     const def = WEAPONS[key];
     const req = PASSIVES[def.evolution.requires];
-    const synHint = w.evolved ? ' ★ EVOLVED'
-      : (passives[def.evolution.requires] ? ` · 🔗 ${req.icon} Ready` : ` · Needs ${req.icon}`);
-    lines.push(`${w.evolved ? def.evolution.icon : def.icon} ${w.evolved ? def.evolution.name : def.name} · Lv ${w.level}${synHint}`);
+    const synHint = w.evolved ? ' ★ 已进化'
+      : (passives[def.evolution.requires] ? ` · 🔗 ${req.icon} 可进化` : ` · 需要 ${req.icon}`);
+    lines.push(`${w.evolved ? def.evolution.icon : def.icon} ${w.evolved ? def.evolution.name : def.name} · 等级 ${w.level}${synHint}`);
   }
   for (const [key, lv] of Object.entries(passives)) {
-    lines.push(`${PASSIVES[key].icon} ${PASSIVES[key].name} · Lv ${lv}`);
+    lines.push(`${PASSIVES[key].icon} ${PASSIVES[key].name} · 等级 ${lv}`);
   }
-  ui.showPause(lines.length ? lines : ['No boons yet.']);
+  ui.showPause(lines.length ? lines : ['尚未获得任何恩赐。']);
 }
 
 function resumeGame() {
@@ -5142,11 +5165,11 @@ function buildGameOverPayload(newBest, prevBestTime) {
   const { cheapest, count } = affordableUpgradesInfo();
   let closeCall = '';
   if (activeBoss && activeBoss.hp > 0 && activeBoss.hp / activeBoss.maxHp < 0.45) {
-    closeCall = `So close! Morvath had only ${Math.max(1, Math.round((activeBoss.hp / activeBoss.maxHp) * 100))}% HP left!`;
+    closeCall = `就差一点！莫瓦斯只剩 ${Math.max(1, Math.round((activeBoss.hp / activeBoss.maxHp) * 100))}% 生命！`;
   } else if (!newBest && prevBestTime > 0 && prevBestTime - time > 0 && prevBestTime - time <= 35) {
-    closeCall = `Only ${Math.ceil(prevBestTime - time)}s away from your Best Run!`;
+    closeCall = `距离最佳纪录只差 ${Math.ceil(prevBestTime - time)} 秒！`;
   } else if (count > 0) {
-    closeCall = `Banked ◉ ${save.gold} total — ${count} Eternal Upgrade${count > 1 ? 's' : ''} ready!`;
+    closeCall = `存款共 ◉ ${save.gold} — ${count} 项永恒强化可购买！`;
   }
   return {
     time, level, kills,
