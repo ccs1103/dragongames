@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dragon Games · 小游戏合集</title>
-<meta name="description" content="Dragon Games 小游戏合集：GRAVEBOUND 暗黑肉鸽、豆腐大战厨师 3D 躲刀，打开即玩。">
+<meta name="description" content="Dragon Games 小游戏合集：GRAVEBOUND 墓界求生暗黑肉鸽、豆腐大战厨师立体躲刀，打开即玩。">
 <style>
 :root{
   --bg:#0b0e17; --bg2:#111627; --card:#171d31; --card2:#1d2540;
@@ -51,7 +51,7 @@ img{display:block;max-width:100%}
 .hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(5,7,14,.88) 0%,rgba(5,7,14,.55) 46%,rgba(5,7,14,.05) 78%),linear-gradient(0deg,rgba(5,7,14,.75),transparent 55%)}
 .hero-body{padding:28px;max-width:600px}
 .badge{display:inline-block;background:linear-gradient(135deg,var(--accent2),#ff2e63);color:#fff;font-size:12px;font-weight:700;padding:4px 10px;border-radius:6px;letter-spacing:1px;margin-bottom:12px}
-.hero h1{font-size:clamp(30px,5.4vw,50px);font-weight:900;letter-spacing:1px;line-height:1.08;text-shadow:0 4px 24px rgba(0,0,0,.6)}
+.hero h1{word-break:keep-all;font-size:clamp(30px,5.4vw,50px);font-weight:900;letter-spacing:1px;line-height:1.08;text-shadow:0 4px 24px rgba(0,0,0,.6)}
 .hero p{color:#d6dbf5;margin:12px 0 18px;font-size:15px;line-height:1.65}
 .btn{display:inline-flex;align-items:center;gap:8px;border:none;border-radius:12px;padding:12px 26px;font-size:16px;font-weight:800;background:linear-gradient(135deg,var(--green),#1fbf6e);color:#04240f;box-shadow:0 8px 22px rgba(61,220,132,.35);transition:transform .15s,box-shadow .15s}
 .btn:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(61,220,132,.45)}
@@ -166,7 +166,7 @@ footer b{color:var(--text)}
 
   <footer>
     <b>Dragon Games</b> · 打开即玩，无需下载<br>
-    GRAVEBOUND by Graveyard Shift · 豆腐大战厨师 · 更多游戏开发中
+    GRAVEBOUND 墓界求生（Graveyard Shift 出品）· 豆腐大战厨师 · 更多游戏开发中
   </footer>
 </div>
 
@@ -183,7 +183,7 @@ footer b{color:var(--text)}
   </div>
   <div class="frame-wrap">
     <div class="loading" id="loading">游戏加载中…</div>
-    <iframe id="gameFrame" title="game" allow="autoplay; fullscreen" allowfullscreen></iframe>
+    <iframe id="gameFrame" title="游戏画面" allow="autoplay; fullscreen" allowfullscreen></iframe>
   </div>
 </div>
 
@@ -191,20 +191,20 @@ footer b{color:var(--text)}
 const GAMES = [
   {
     id: "gravebound",
-    title: "GRAVEBOUND",
-    subtitle: "墓园守望者",
-    desc: "暗黑像素 survivors 肉鸽：武器自动开火，你只管走位、升级、选构筑，在亡灵潮里活到最后，挑战墓王 Morvath。",
+    title: "GRAVEBOUND 墓界求生",
+    subtitle: "墓界求生",
+    desc: "暗黑像素类幸存者肉鸽：武器自动开火，你只管走位、升级、选构筑，在亡灵潮里活到最后，挑战墓王莫瓦斯。",
     cover: "assets/gravebound-cover.jpg",
     url: "games/gravebound.html",
     tags: ["肉鸽", "动作", "像素"],
     cats: ["动作", "肉鸽"],
-    hint: "WASD / 方向键 / 拖动移动 · 武器自动攻击 · 升级三选一",
+    hint: "WASD 键 / 方向键 / 拖动移动 · 武器自动攻击 · 升级三选一",
     hot: true
   },
   {
     id: "tofu-chef",
     title: "豆腐大战厨师",
-    subtitle: "Tofu vs Chef",
+    subtitle: "躲开厨师的刀",
     desc: "你是一块豆腐，在案板上冲向厨师，左右滑动躲开刀光。被砍中就切掉一块，看看冲到终点还剩百分之几。",
     cover: "assets/tofu-cover.jpg",
     url: "games/tofu-chef.html",
