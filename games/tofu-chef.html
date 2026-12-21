@@ -589,9 +589,53 @@
     .lb-list { max-height: 82px; }
     .btn-primary { padding: 10px 16px; font-size: 15px; }
   }
+
+  /* Loading screen (paints before the big embedded scripts run) */
+  #boot-loading{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:radial-gradient(900px 520px at 50% -10%,#4a2c14 0,transparent 60%),linear-gradient(180deg,#1d130b,#0c0907);transition:opacity .4s ease;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",sans-serif}
+  #boot-loading.hide{opacity:0;pointer-events:none}
+  #boot-loading .boot-card{width:min(86vw,360px);text-align:center;padding:34px 26px 28px;border-radius:24px;background:rgba(20,14,9,.82);border:1px solid rgba(240,201,122,.28);box-shadow:0 24px 60px rgba(0,0,0,.55)}
+  #boot-loading .boot-tofu{font-size:54px;line-height:1;animation:bootBob 1s ease-in-out infinite alternate}
+  @keyframes bootBob{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-8px) rotate(3deg)}}
+  #boot-loading .boot-title{margin-top:14px;font-size:24px;font-weight:900;letter-spacing:2px;color:#f8f4eb}
+  #boot-loading .boot-stage{margin:10px 0 20px;color:#cdb894;font-size:13.5px;min-height:20px}
+  #boot-loading .boot-track{height:12px;border-radius:999px;background:rgba(248,244,235,.14);overflow:hidden}
+  #boot-loading .boot-fill{height:100%;width:5%;border-radius:999px;background:linear-gradient(90deg,#f0c97a,#ff8a3d,#ff3b3b);transition:width .3s ease;position:relative}
+  #boot-loading .boot-fill::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.5) 50%,transparent 70%);background-size:200% 100%;animation:bootShine 1.1s linear infinite}
+  @keyframes bootShine{from{background-position:180% 0}to{background-position:-80% 0}}
+  #boot-loading .boot-pct{margin-top:14px;font-size:24px;font-weight:900;color:#f0c97a;font-variant-numeric:tabular-nums}
+  #boot-loading .boot-tip{margin-top:6px;color:#8a7a5f;font-size:12px}
 </style>
 </head>
 <body>
+<div id="boot-loading" role="status" aria-label="游戏加载中">
+  <div class="boot-card">
+    <div class="boot-tofu">🍮</div>
+    <div class="boot-title">豆腐大战厨师</div>
+    <div class="boot-stage" id="boot-stage">正在下载游戏资源…</div>
+    <div class="boot-track"><div class="boot-fill" id="boot-fill"></div></div>
+    <div class="boot-pct" id="boot-pct">5%</div>
+    <div class="boot-tip">首次加载稍慢，之后会快很多</div>
+  </div>
+</div>
+<script>
+window.__bootPct = 5;
+window.__setLoad = function(pct, stage) {
+  pct = Math.max(window.__bootPct || 0, Math.min(100, pct));
+  window.__bootPct = pct;
+  var fill = document.getElementById('boot-fill');
+  var pctEl = document.getElementById('boot-pct');
+  var stageEl = document.getElementById('boot-stage');
+  if (fill) fill.style.width = pct + '%';
+  if (pctEl) pctEl.textContent = Math.round(pct) + '%';
+  if (stage && stageEl) stageEl.textContent = stage;
+  try { if (window.parent !== window) window.parent.postMessage({type:'dragon-loading', progress:pct, stage:stage||''}, '*'); } catch(e) {}
+  if (pct >= 100) {
+    var box = document.getElementById('boot-loading');
+    if (box) { setTimeout(function(){ box.classList.add('hide'); setTimeout(function(){ box.remove(); }, 450); }, 260); }
+  }
+};
+setTimeout(function(){ if (window.__bootPct < 100) window.__setLoad(100, '加载完成，开始游戏！'); }, 180000);
+</script>
 <canvas id="game-canvas"></canvas>
 <div id="hit-flash"></div>
 
@@ -707,6 +751,7 @@ const t="160",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
 window.THREE={ACESFilmicToneMapping:nt,AddEquation:M,AddOperation:K,AdditiveAnimationBlendMode:Oe,AdditiveBlending:_,AgXToneMapping:rt,AlphaFormat:Ft,AlwaysCompare:Tn,AlwaysDepth:k,AlwaysStencilFunc:_n,AmbientLight:op,AnimationAction:Jp,AnimationClip:Ld,AnimationLoader:Hd,AnimationMixer:$p,AnimationObjectGroup:Zp,AnimationUtils:vd,ArcCurve:Oh,ArrayCamera:Gl,ArrowHelper:Gm,AttachedBindMode:st,Audio:Np,AudioAnalyser:Hp,AudioContext:Mp,AudioListener:Up,AudioLoader:Sp,AxesHelper:Wm,BackSide:d,BasicDepthPacking:ke,BasicShadowMap:o,BatchedMesh:ch,Bone:Uc,BooleanKeyframeTrack:Ed,Box2:hm,Box3:Oi,Box3Helper:Bm,BoxGeometry:qs,BoxHelper:Fm,BufferAttribute:cs,BufferGeometry:As,BufferGeometryLoader:mp,ByteType:At,Cache:Ud,Camera:Qs,CameraHelper:Nm,CanvasTexture:Uh,CapsuleGeometry:iu,CatmullRomCurve3:kh,CineonToneMapping:et,CircleGeometry:ru,ClampToEdgeWrapping:mt,Clock:Ap,Color:Kr,ColorKeyframeTrack:Td,ColorManagement:mi,CompressedArrayTexture:Lh,CompressedCubeTexture:Ih,CompressedTexture:Ph,CompressedTextureLoader:Vd,ConeGeometry:au,ConstantAlphaFactor:z,ConstantColorFactor:F,CubeCamera:na,CubeReflectionMapping:lt,CubeRefractionMapping:ct,CubeTexture:ia,CubeTextureLoader:Gd,CubeUVReflectionMapping:dt,CubicBezierCurve:jh,CubicBezierCurve3:qh,CubicInterpolant:yd,CullFaceBack:r,CullFaceFront:s,CullFaceFrontBack:a,CullFaceNone:i,Curve:Nh,CurvePath:tu,CustomBlending:y,CustomToneMapping:it,CylinderGeometry:su,Cylindrical:lm,Data3DTexture:Ci,DataArrayTexture:Ai,DataTexture:Nc,DataTextureLoader:Wd,DataUtils:as,DecrementStencilOp:an,DecrementWrapStencilOp:ln,DefaultLoadingManager:Dd,DepthFormat:Vt,DepthStencilFormat:kt,DepthTexture:Ka,DetachedBindMode:at,DirectionalLight:ap,DirectionalLightHelper:Lm,DiscreteInterpolant:Sd,DisplayP3ColorSpace:Ze,DodecahedronGeometry:lu,DoubleSide:p,DstAlphaFactor:I,DstColorFactor:N,DynamicCopyUsage:Un,DynamicDrawUsage:An,DynamicReadUsage:Pn,EdgesGeometry:pu,EllipseCurve:Dh,EqualCompare:yn,EqualDepth:X,EqualStencilFunc:dn,EquirectangularReflectionMapping:ht,EquirectangularRefractionMapping:ut,Euler:xr,EventDispatcher:Hn,ExtrudeGeometry:Gu,FileLoader:zd,Float16BufferAttribute:_s,Float32BufferAttribute:vs,Float64BufferAttribute:xs,FloatType:It,Fog:Ql,FogExp2:$l,FramebufferTexture:Ch,FrontSide:u,Frustum:ua,GLBufferAttribute:im,GLSL1:Dn,GLSL3:On,GreaterCompare:Sn,GreaterDepth:q,GreaterEqualCompare:En,GreaterEqualDepth:j,GreaterEqualStencilFunc:gn,GreaterStencilFunc:mn,GridHelper:wm,Group:Wl,HalfFloatType:Ut,HemisphereLight:qd,HemisphereLightHelper:Tm,IcosahedronGeometry:Xu,ImageBitmapLoader:xp,ImageLoader:kd,ImageUtils:vi,IncrementStencilOp:sn,IncrementWrapStencilOp:on,InstancedBufferAttribute:Bc,InstancedBufferGeometry:pp,InstancedInterleavedBuffer:nm,InstancedMesh:jc,Int16BufferAttribute:ps,Int32BufferAttribute:fs,Int8BufferAttribute:hs,IntType:Pt,InterleavedBuffer:ec,InterleavedBufferAttribute:ic,Interpolant:xd,InterpolateDiscrete:Ce,InterpolateLinear:Pe,InterpolateSmooth:Le,InvertStencilOp:cn,KeepStencilOp:nn,KeyframeTrack:bd,LOD:Sc,LatheGeometry:nu,Layers:yr,LessCompare:xn,LessDepth:G,LessEqualCompare:Mn,LessEqualDepth:W,LessEqualStencilFunc:pn,LessStencilFunc:un,Light:jd,LightProbe:hp,Line:gh,Line3:pm,LineBasicMaterial:hh,LineCurve:Yh,LineCurve3:Zh,LineDashedMaterial:dd,LineLoop:yh,LineSegments:xh,LinearDisplayP3ColorSpace:Je,LinearEncoding:He,LinearFilter:Mt,LinearInterpolant:Md,LinearMipMapLinearFilter:Tt,LinearMipMapNearestFilter:bt,LinearMipmapLinearFilter:Et,LinearMipmapNearestFilter:St,LinearSRGBColorSpace:Ye,LinearToneMapping:Q,LinearTransfer:Ke,Loader:Od,LoaderUtils:dp,LoadingManager:Nd,LoopOnce:we,LoopPingPong:Re,LoopRepeat:Ae,LuminanceAlphaFormat:Ht,LuminanceFormat:zt,MOUSE:e,Material:ts,MaterialLoader:up,MathUtils:Qn,Matrix3:ei,Matrix4:cr,MaxEquation:T,Mesh:Xs,MeshBasicMaterial:es,MeshDepthMaterial:Fl,MeshDistanceMaterial:Bl,MeshLambertMaterial:hd,MeshMatcapMaterial:ud,MeshNormalMaterial:cd,MeshPhongMaterial:od,MeshPhysicalMaterial:ad,MeshStandardMaterial:sd,MeshToonMaterial:ld,MinEquation:E,MirroredRepeatWrapping:ft,MixOperation:J,MultiplyBlending:x,MultiplyOperation:Z,NearestFilter:gt,NearestMipMapLinearFilter:yt,NearestMipMapNearestFilter:vt,NearestMipmapLinearFilter:xt,NearestMipmapNearestFilter:_t,NeverCompare:vn,NeverDepth:V,NeverStencilFunc:hn,NoBlending:f,NoColorSpace:je,NoToneMapping:$,NormalAnimationBlendMode:De,NormalBlending:g,NotEqualCompare:bn,NotEqualDepth:Y,NotEqualStencilFunc:fn,NumberKeyframeTrack:wd,Object3D:Nr,ObjectLoader:fp,ObjectSpaceNormalMap:Xe,OctahedronGeometry:ju,OneFactor:A,OneMinusConstantAlphaFactor:H,OneMinusConstantColorFactor:B,OneMinusDstAlphaFactor:U,OneMinusDstColorFactor:D,OneMinusSrcAlphaFactor:L,OneMinusSrcColorFactor:C,OrthographicCamera:Ta,P3Primaries:tn,PCFShadowMap:l,PCFSoftShadowMap:c,PMREMGenerator:Oa,Path:eu,PerspectiveCamera:ta,Plane:la,PlaneGeometry:ma,PlaneHelper:zm,PointLight:rp,PointLightHelper:Mm,Points:wh,PointsMaterial:Mh,PolarGridHelper:Am,PolyhedronGeometry:ou,PositionalAudio:zp,PropertyBinding:Yp,PropertyMixer:Vp,QuadraticBezierCurve:Jh,QuadraticBezierCurve3:Kh,Quaternion:Ii,QuaternionKeyframeTrack:Rd,QuaternionLinearInterpolant:Ad,RED_GREEN_RGTC2_Format:Ee,RED_RGTC1_Format:Se,REVISION:t,RGBADepthPacking:Ge,RGBAFormat:Bt,RGBAIntegerFormat:qt,RGBA_ASTC_10x10_Format:ge,RGBA_ASTC_10x5_Format:pe,RGBA_ASTC_10x6_Format:me,RGBA_ASTC_10x8_Format:fe,RGBA_ASTC_12x10_Format:_e,RGBA_ASTC_12x12_Format:ve,RGBA_ASTC_4x4_Format:se,RGBA_ASTC_5x4_Format:ae,RGBA_ASTC_5x5_Format:oe,RGBA_ASTC_6x5_Format:le,RGBA_ASTC_6x6_Format:ce,RGBA_ASTC_8x5_Format:he,RGBA_ASTC_8x6_Format:ue,RGBA_ASTC_8x8_Format:de,RGBA_BPTC_Format:xe,RGBA_ETC2_EAC_Format:re,RGBA_PVRTC_2BPPV1_Format:ee,RGBA_PVRTC_4BPPV1_Format:te,RGBA_S3TC_DXT1_Format:Zt,RGBA_S3TC_DXT3_Format:Jt,RGBA_S3TC_DXT5_Format:Kt,RGB_BPTC_SIGNED_Format:ye,RGB_BPTC_UNSIGNED_Format:Me,RGB_ETC1_Format:ne,RGB_ETC2_Format:ie,RGB_PVRTC_2BPPV1_Format:Qt,RGB_PVRTC_4BPPV1_Format:$t,RGB_S3TC_DXT1_Format:Yt,RGFormat:Xt,RGIntegerFormat:jt,RawShaderMaterial:rd,Ray:lr,Raycaster:rm,Rec709Primaries:Qe,RectAreaLight:lp,RedFormat:Gt,RedIntegerFormat:Wt,ReinhardToneMapping:tt,RenderTarget:Ti,RepeatWrapping:pt,ReplaceStencilOp:rn,ReverseSubtractEquation:b,RingGeometry:qu,SIGNED_RED_GREEN_RGTC2_Format:Te,SIGNED_RED_RGTC1_Format:be,SRGBColorSpace:qe,SRGBTransfer:$e,Scene:tc,ShaderChunk:fa,ShaderLib:_a,ShaderMaterial:$s,ShadowMaterial:id,Shape:mu,ShapeGeometry:Yu,ShapePath:Xm,ShapeUtils:Hu,ShortType:Rt,Skeleton:Fc,SkeletonHelper:xm,SkinnedMesh:Ic,Source:yi,Sphere:tr,SphereGeometry:Zu,Spherical:om,SphericalHarmonics3:cp,SplineCurve:$h,SpotLight:Qd,SpotLightHelper:fm,Sprite:vc,SpriteMaterial:rc,SrcAlphaFactor:P,SrcAlphaSaturateFactor:O,SrcColorFactor:R,StaticCopyUsage:In,StaticDrawUsage:wn,StaticReadUsage:Cn,StereoCamera:wp,StreamCopyUsage:Nn,StreamDrawUsage:Rn,StreamReadUsage:Ln,StringKeyframeTrack:Cd,SubtractEquation:S,SubtractiveBlending:v,TOUCH:n,TangentSpaceNormalMap:We,TetrahedronGeometry:Ju,Texture:bi,TextureLoader:Xd,TorusGeometry:Ku,TorusKnotGeometry:$u,Triangle:jr,TriangleFanDrawMode:ze,TriangleStripDrawMode:Be,TrianglesDrawMode:Fe,TubeGeometry:Qu,TwoPassDoubleSide:m,UVMapping:ot,Uint16BufferAttribute:ms,Uint32BufferAttribute:gs,Uint8BufferAttribute:us,Uint8ClampedBufferAttribute:ds,Uniform:Qp,UniformsGroup:em,UniformsLib:ga,UniformsUtils:Ks,UnsignedByteType:wt,UnsignedInt248Type:Ot,UnsignedIntType:Lt,UnsignedShort4444Type:Nt,UnsignedShort5551Type:Dt,UnsignedShortType:Ct,VSMShadowMap:h,Vector2:ti,Vector3:Ui,Vector4:Ei,VectorKeyframeTrack:Pd,VideoTexture:Rh,WebGL1Renderer:Kl,WebGL3DRenderTarget:Pi,WebGLArrayRenderTarget:Ri,WebGLCoordinateSystem:Bn,WebGLCubeRenderTarget:ra,WebGLMultipleRenderTargets:Li,WebGLRenderTarget:wi,WebGLRenderer:Jl,WebGLUtils:kl,WebGPUCoordinateSystem:zn,WireframeGeometry:td,WrapAroundEnding:Ne,ZeroCurvatureEnding:Ie,ZeroFactor:w,ZeroSlopeEnding:Ue,ZeroStencilOp:en,_SRGBAFormat:Fn,createCanvasElement:oi,sRGBEncoding:Ve};
 
 </script>
+<script>window.__setLoad&&window.__setLoad(35,"正在准备 3D 引擎…");</script>
 <script id="offline-gltf-loader">
 /* ==========================================================================
    Offline Self-Contained glTF 2.0 Binary (GLB) Loader for Three.js r160
@@ -992,6 +1037,7 @@ window.THREE={ACESFilmicToneMapping:nt,AddEquation:M,AddOperation:K,AdditiveAnim
   };
 })();
 </script>
+<script>window.__setLoad&&window.__setLoad(45,"正在读取厨师与厨房模型…");</script>
 <!-- EMBEDDED_GLB_START -->
 <script>
 window.__GLB_ASSETS__ = {
@@ -1000,8 +1046,10 @@ window.__GLB_ASSETS__ = {
 };
 </script>
 <!-- EMBEDDED_GLB_END -->
+<script>window.__setLoad&&window.__setLoad(62,"正在构建厨房场景…");</script>
 <script type="module">
 const THREE = window.THREE;
+window.__setLoad && window.__setLoad(70, "正在搭建案板与厨师…");
 
 /* ==========================================================================
    1. Constants & Game State
@@ -2863,6 +2911,7 @@ function setBoneWorldDeltaEuler(boneInfo, rx, ry, rz) {
 }
 
 async function initBlenderAssets() {
+  window.__setLoad && window.__setLoad(80, "正在解析厨房模型…");
   const assets = window.__GLB_ASSETS__;
   const loader = window.OfflineGLTFLoader;
   if (!assets || !loader) return;
@@ -2889,6 +2938,7 @@ async function initBlenderAssets() {
     }
   }
 
+  window.__setLoad && window.__setLoad(90, "正在解析厨师模型…");
   // 2. Load Blender Articulated Chef GLB
   if (assets.chef) {
     try {
@@ -6065,7 +6115,7 @@ function stepGame(dt) {
 }
 
 resetChefVisuals();
-initBlenderAssets();
+initBlenderAssets().then(() => { window.__setLoad && window.__setLoad(100, "加载完成，开始游戏！"); });
 tofuGroup.position.set(0, 0, START_Z);
 updatePlayingCamera(1);
 requestAnimationFrame(animate);

@@ -435,9 +435,53 @@ h2 { font-size: clamp(22px, 5vw, 34px); font-weight: 900; letter-spacing: 1px; c
   .card .c-band { letter-spacing: .5px; }
 }
 
+/* Loading screen */
+#boot-loading{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:radial-gradient(900px 520px at 50% -10%,#3b2566 0,transparent 60%),linear-gradient(180deg,#1a1233,#0d0820);transition:opacity .35s ease}
+#boot-loading.hide{opacity:0;pointer-events:none}
+#boot-loading .boot-card{width:min(86vw,360px);text-align:center;padding:34px 26px 28px;border-radius:22px;background:rgba(42,33,69,.88);border:3px solid var(--ink);box-shadow:var(--shadow)}
+#boot-loading .boot-skull{font-size:52px;line-height:1;color:var(--paper);animation:bootBob 1s ease-in-out infinite alternate}
+@keyframes bootBob{from{transform:translateY(0)}to{transform:translateY(-7px)}}
+#boot-loading .boot-title{margin-top:12px;font-size:27px;font-weight:900;letter-spacing:2px;color:var(--paper)}
+#boot-loading .boot-sub{margin-top:4px;font-size:15px;letter-spacing:8px;color:var(--gold);font-weight:800}
+#boot-loading .boot-stage{margin:16px 0 18px;color:var(--muted);font-size:13.5px;min-height:20px}
+#boot-loading .boot-track{height:12px;border-radius:999px;background:rgba(246,236,215,.14);overflow:hidden;border:2px solid var(--ink)}
+#boot-loading .boot-fill{height:100%;width:15%;border-radius:999px;background:linear-gradient(90deg,var(--purple),var(--gold));transition:width .25s ease;position:relative}
+#boot-loading .boot-fill::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.5) 50%,transparent 70%);background-size:200% 100%;animation:bootShine 1.1s linear infinite}
+@keyframes bootShine{from{background-position:180% 0}to{background-position:-80% 0}}
+#boot-loading .boot-pct{margin-top:14px;font-size:24px;font-weight:900;color:var(--gold);font-variant-numeric:tabular-nums}
+
 </style>
 </head>
 <body>
+<div id="boot-loading" role="status" aria-label="游戏加载中">
+  <div class="boot-card">
+    <div class="boot-skull">☠</div>
+    <div class="boot-title">GRAVEBOUND</div>
+    <div class="boot-sub">墓 界 求 生</div>
+    <div class="boot-stage" id="boot-stage">正在下载游戏资源…</div>
+    <div class="boot-track"><div class="boot-fill" id="boot-fill"></div></div>
+    <div class="boot-pct" id="boot-pct">15%</div>
+  </div>
+</div>
+<script>
+window.__bootPct = 15;
+window.__setLoad = function(pct, stage) {
+  pct = Math.max(window.__bootPct || 0, Math.min(100, pct));
+  window.__bootPct = pct;
+  var fill = document.getElementById('boot-fill');
+  var pctEl = document.getElementById('boot-pct');
+  var stageEl = document.getElementById('boot-stage');
+  if (fill) fill.style.width = pct + '%';
+  if (pctEl) pctEl.textContent = Math.round(pct) + '%';
+  if (stage && stageEl) stageEl.textContent = stage;
+  try { if (window.parent !== window) window.parent.postMessage({type:'dragon-loading', progress:pct, stage:stage||''}, '*'); } catch(e) {}
+  if (pct >= 100) {
+    var box = document.getElementById('boot-loading');
+    if (box) { setTimeout(function(){ box.classList.add('hide'); setTimeout(function(){ box.remove(); }, 400); }, 180); }
+  }
+};
+setTimeout(function(){ if (window.__bootPct < 100) window.__setLoad(100, '加载完成，开始游戏！'); }, 120000);
+</script>
 <div id="game-wrap">
   <canvas id="game"></canvas>
 
@@ -569,6 +613,7 @@ h2 { font-size: clamp(22px, 5vw, 34px); font-weight: 900; letter-spacing: 1px; c
     </div>
   </div>
 </div>
+<script>window.__setLoad&&window.__setLoad(55,"正在唤醒亡灵…");</script>
 <script>
 (() => {
 'use strict';
@@ -5266,6 +5311,7 @@ window.addEventListener('pointerdown', () => {
 recomputeStats(false);
 player.hp = player.maxHp;
 ui.showMenu(save);
+if (window.__setLoad) window.__setLoad(85, '正在点亮墓园灯火…');
 
   window.__GRAVEBOUND__ = {
   get state() { return state; },
@@ -5333,6 +5379,7 @@ function frame(ts) {
   }
   if (!window.__GRAVEBOUND_FAST__) {
     render();
+    if (window.__setLoad && window.__bootPct < 100) window.__setLoad(100, '加载完成，开始游戏！');
     if (state === 'menu') {
       drawHeroPortrait(heroPortraitEl, ambient);
       drawMenuCrest(menuCrestEl, ambient);
