@@ -107,8 +107,19 @@ footer b{color:var(--text)}
 .icon-btn:hover{border-color:var(--accent)}
 .frame-wrap{flex:1;position:relative;min-height:0}
 .frame-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
-.loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:15px;background:#05070e;z-index:2;transition:opacity .3s}
+.loading{position:absolute;inset:0;display:grid;place-items:center;z-index:2;transition:opacity .35s;overflow:hidden;background:#0b0e17}
 .loading.hide{opacity:0;pointer-events:none}
+.loading .load-bg{position:absolute;inset:-24px;background-size:cover;background-position:center;filter:blur(18px) brightness(.45);transform:scale(1.08)}
+.loading .load-card{position:relative;width:min(86vw,380px);text-align:center;padding:30px 26px 26px;border-radius:22px;background:rgba(17,22,39,.88);border:1px solid var(--line);box-shadow:0 24px 60px rgba(0,0,0,.55)}
+.loading .load-cover{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:14px;border:1px solid var(--line);margin-bottom:18px}
+.loading .load-title{font-size:20px;font-weight:900;letter-spacing:.5px}
+.loading .load-stage{color:var(--muted);font-size:13.5px;margin:8px 0 18px;min-height:20px}
+.loading .load-track{height:12px;border-radius:999px;background:#232c4e;overflow:hidden;border:1px solid #2f3a63}
+.loading .load-fill{height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .25s ease;position:relative}
+.loading .load-fill::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);background-size:200% 100%;animation:loadShine 1.1s linear infinite}
+@keyframes loadShine{from{background-position:180% 0}to{background-position:-80% 0}}
+.loading .load-pct{margin-top:12px;font-size:22px;font-weight:900;color:var(--accent);font-variant-numeric:tabular-nums}
+.loading .load-tip{margin-top:6px;color:#67719a;font-size:12px}
 
 @media (max-width:560px){
   .logo-sub{display:none}
@@ -182,7 +193,17 @@ footer b{color:var(--text)}
     <button class="icon-btn" id="fsBtn" title="全屏">⛶ 全屏</button>
   </div>
   <div class="frame-wrap">
-    <div class="loading" id="loading">游戏加载中…</div>
+    <div class="loading" id="loading">
+      <div class="load-bg" id="loadBg"></div>
+      <div class="load-card">
+        <img class="load-cover" id="loadCover" alt="游戏封面">
+        <div class="load-title" id="loadTitle">游戏加载中</div>
+        <div class="load-stage" id="loadStage">正在下载游戏资源…</div>
+        <div class="load-track"><div class="load-fill" id="loadFill"></div></div>
+        <div class="load-pct" id="loadPct">0%</div>
+        <div class="load-tip">首次加载稍慢，之后会快很多</div>
+      </div>
+    </div>
     <iframe id="gameFrame" title="游戏画面" allow="autoplay; fullscreen" allowfullscreen></iframe>
   </div>
 </div>
@@ -310,13 +331,53 @@ function renderRecent() {
 /* play view */
 const playView = $("#playView"), frame = $("#gameFrame"), loading = $("#loading");
 let curGame = null;
+let loadTimer = null, loadPct = 0, loadDone = true;
+function setLoad(pct, stage) {
+  loadPct = Math.max(loadPct, Math.min(100, pct));
+  $("#loadFill").style.width = loadPct + "%";
+  $("#loadPct").textContent = Math.round(loadPct) + "%";
+  if (stage) $("#loadStage").textContent = stage;
+}
+function startLoading(g) {
+  clearInterval(loadTimer);
+  loadDone = false; loadPct = 0;
+  $("#loadTitle").textContent = g.title;
+  $("#loadCover").src = g.cover;
+  $("#loadBg").style.backgroundImage = `url(${g.cover})`;
+  loading.classList.remove("hide");
+  setLoad(2, "正在下载游戏资源…");
+  // Estimated progress while the iframe downloads; real stage reports from
+  // the game (postMessage) and the iframe load event take it to 100%.
+  const cap = 92, rate = g.id === "tofu-chef" ? 0.055 : 0.16;
+  loadTimer = setInterval(() => {
+    if (loadDone) return;
+    const next = loadPct + (cap - loadPct) * rate + 0.4;
+    setLoad(Math.min(cap, next),
+      loadPct < 35 ? "正在下载游戏资源…" :
+      loadPct < 70 ? "正在解析游戏脚本…" : "正在构建游戏场景…");
+  }, 160);
+}
+function finishLoading() {
+  if (loadDone) return;
+  loadDone = true;
+  clearInterval(loadTimer);
+  setLoad(100, "加载完成，开始游戏！");
+  setTimeout(() => loading.classList.add("hide"), 320);
+}
+window.addEventListener("message", e => {
+  const d = e.data;
+  if (d && d.type === "dragon-loading" && curGame && !loadDone) {
+    if (d.progress >= 100) finishLoading();
+    else setLoad(Math.min(97, d.progress), d.stage);
+  }
+});
 function playGame(id) {
   const g = GAMES.find(x => x.id === id);
   if (!g) return;
   curGame = g;
   $("#playTitle").textContent = g.title;
   $("#playHint").textContent = g.hint;
-  loading.classList.remove("hide");
+  startLoading(g);
   frame.src = g.url;
   playView.classList.add("open");
   document.body.style.overflow = "hidden";
@@ -324,6 +385,7 @@ function playGame(id) {
   history.replaceState(null, "", "#/play/" + id);
 }
 function closeGame() {
+  loadDone = true; clearInterval(loadTimer);
   playView.classList.remove("open");
   frame.src = "about:blank";
   document.body.style.overflow = "";
@@ -331,14 +393,16 @@ function closeGame() {
   renderRecent();
 }
 frame.addEventListener("load", () => {
-  if (frame.src && !frame.src.endsWith("about:blank")) {
-    setTimeout(() => loading.classList.add("hide"), 350);
-  }
+  if (!frame.src || frame.src.endsWith("about:blank") || loadDone) return;
+  // Document downloaded; wait for the game itself to report ready
+  // (postMessage 100%), with a grace fallback so we never stick.
+  setLoad(97, "正在构建游戏场景…");
+  setTimeout(finishLoading, 8000);
 });
 $("#backBtn").onclick = closeGame;
 $("#restartBtn").onclick = () => {
   if (!curGame) return;
-  loading.classList.remove("hide");
+  startLoading(curGame);
   frame.src = "about:blank";
   setTimeout(() => { frame.src = curGame.url; }, 60);
 };
