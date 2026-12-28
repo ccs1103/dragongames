@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dragon Games · 小游戏合集</title>
-<meta name="description" content="Dragon Games 小游戏合集：GRAVEBOUND 墓界求生暗黑肉鸽、豆腐大战厨师立体躲刀、像素无限城大逃亡紫薯灭霸拆楼追杀，打开即玩。">
+<meta name="description" content="Dragon Games 小游戏合集：GRAVEBOUND 墓界求生暗黑肉鸽、豆腐大战厨师立体躲刀、像素无限城大逃亡紫薯灭霸拆楼追杀，打开即玩。在《二号员工通道》中架起狙击枪，守住河道上的七波突袭。">
 <style>
 :root{
   --bg:#0b0e17; --bg2:#111627; --card:#171d31; --card2:#1d2540;
@@ -177,7 +177,7 @@ footer b{color:var(--text)}
 
   <footer>
     <b>Dragon Games</b> · 打开即玩，无需下载<br>
-    GRAVEBOUND 墓界求生（Graveyard Shift 出品）· 豆腐大战厨师 · 像素无限城大逃亡 · 更多游戏开发中
+    GRAVEBOUND 墓界求生（Graveyard Shift 出品）· 豆腐大战厨师 · 像素无限城大逃亡 · 二号员工通道 · 更多游戏开发中
   </footer>
 </div>
 
@@ -245,9 +245,21 @@ const GAMES = [
     cats: ["动作", "休闲", "3D"],
     hint: "WASD / 摇杆走位 · 空格翻滚 · E 丢香蕉 · Q 磁性大笑",
     hot: true
+  },
+  {
+    id: "delta-sniper",
+    title: "二号员工通道",
+    subtitle: "河道狙击防守战",
+    desc: "守住河道上的唯一管道！威虫喷气、红狼滑铲、哈基蜂封烟，70 秒内拦截 7 波共 57 人。爆头双倍，漏 3 人就失败。",
+    cover: "assets/delta-sniper-cover.jpg",
+    url: "games/delta-sniper.html",
+    tags: ["射击", "狙击", "防守"],
+    cats: ["动作", "射击"],
+    hint: "拖动瞄准，松手开火 · 也可直接点射 · 8 发弹匣，可主动换弹",
+    hot: true
   }
 ];
-const CATS = ["全部", "动作", "休闲", "3D", "肉鸽"];
+const CATS = ["全部", "动作", "休闲", "3D", "肉鸽", "射击"];
 let curCat = "全部", curQuery = "";
 
 const $ = s => document.querySelector(s);
