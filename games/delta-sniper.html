@@ -114,7 +114,7 @@ h1::before,h1::after{filter:drop-shadow(0 .7cqw #081523)}
   <section id="brief">
     <div class="mast">
       <h1>二号员工通道</h1>
-      <div class="mission"><span><b>70</b> 秒</span><i></i><span><b>7</b> 波</span><i></i><span><b>57</b> 人</span></div>
+      <div class="mission"><span><b>70</b> 秒</span><i></i><span><b>7</b> 波</span><i></i><span><b>56</b> 人</span></div>
     </div>
     <div id="instructions">拖动瞄准，松手开火 · 也可连续点射
       <div class="rules"><b>爆头双倍</b>　/　连杀加分　/　<strong>漏 3 人失败</strong></div>
@@ -272,7 +272,7 @@ function onLeg(p, l) {
 return { faceProfile, hair, beard, hat, brim, helmet, mask, goggles, stock, boot, vest, leg, torso, tanks, nozzle, rucksack, flap, pocket, medkit, pouch, optics, tubes, sight, guard, onHead, onBody, onLeg };
 })();
 
-// V9 · match.ts
+// V10 · match.ts
 const match = (() => {
 const { leg, onBody, onHead, onLeg, torso } = model;
 // Travel, shots and effects share world X. Only the lens and input use the 360-wide view.
@@ -290,7 +290,8 @@ const SMOKE_LIFE = 3200;
 const THROW = 440 * reach;
 const LANE = 46;
 const MIN_GAP = 136;
-const MAX_RUNNERS = 2;
+const MAX_RUNNERS = 1;
+const REFILL_DELAY = 240;
 const WATER = 128;
 const AIM_TIME = 180;
 const HOLD = 2300;
@@ -313,39 +314,33 @@ function lootPose(b, time) {
     return { y: b.lane + Math.min(height, 0.0008 * fall * fall), fall, splash: fall - impact };
 }
 function createMatch(full, seed = Math.floor(Math.random() * 2147483646) + 1) {
-    // Each ten-second wave pairs its runner count with a base crossing speed.
+    // Single-runner V10 pacing: gradual speed ramp, much gentler late waves,
+    // and tight per-wave counts so the pipe stays lively without crowding.
     const waves = full
-        ? [[5, 110], [7, 320], [8, 560], [8, 800], [9, 1020], [10, 1260], [10, 1380]]
-        : [[5, 110], [7, 720], [8, 1260], [10, 1420]];
+        ? [[7, 160], [7, 250], [8, 340], [8, 435], [8, 525], [9, 615], [9, 695]]
+        : [[7, 160], [8, 380], [9, 600], [9, 760]];
     const plan = [];
     // Warm up the generator so adjacent seeds also vary the opening role.
     const rng = { seed: Math.abs(Math.trunc(seed)) % 2147483646 + 1 };
     random(rng);
     for (let w = 0; w < waves.length; w++) {
         const [n, speed] = waves[w], rank = w / (waves.length - 1);
-        const burstChance = 0.24 + 0.36 * rank;
-        const skillChance = 0.60 + 0.38 * rank;
-        // Allow time for the previous runner to clear the entrance, even in a burst.
-        const gap = Math.max(300, Math.ceil(MIN_GAP * 1000 / speed) + 16);
-        // Leave the last runner a full unboosted crossing and at least two arrival intervals.
-        const reserve = w === waves.length - 1 ? Math.max(2 * gap, Math.ceil(SPAN * 1000 / speed) + 32) : gap;
-        const start = w ? random(rng) * 240 : 0;
+        const skillChance = 0.45 + 0.30 * rank;
+        // Leave at least one short refill cycle plus reaction room between scheduled arrivals.
+        const gap = Math.max(450, REFILL_DELAY + 220);
+        // Leave the last runner a full unboosted crossing before the clock expires.
+        const reserve = w === waves.length - 1 ? Math.max(gap, Math.ceil(SPAN * 1000 / speed) + 48) : Math.max(gap, 480);
+        const start = w ? Math.round(random(rng) * 140) : 0;
         const slack = 10000 - reserve - start - gap * (n - 1);
         const weights = [];
-        let sum = 0, burst = 0;
-        let grouped = false;
+        let sum = 0;
         for (let i = 1; i < n; i++) {
-            if (!grouped && random(rng) < burstChance)
-                burst = random(rng) < 0.4 ? 2 : 1;
-            const weight = burst ? random(rng) * 0.12 : 0.5 + random(rng);
-            grouped = burst > 0;
-            if (burst)
-                burst--;
+            const weight = 0.78 + random(rng) * 0.44;
             weights.push(weight);
             sum += weight;
         }
         let offset = start;
-        const unit = slack / (sum + 0.3 + random(rng));
+        const unit = slack / (sum + 0.12 + random(rng) * 0.18);
         for (let i = 0; i < n; i++) {
             if (i)
                 offset += gap + weights[i - 1] * unit;
@@ -358,7 +353,7 @@ function createMatch(full, seed = Math.floor(Math.random() * 2147483646) + 1) {
     const aim = { x: WORLD_WIDTH / 2, y: LANE - 40 };
     return {
         full, brief: cardBrief, phase: 'ready', waves: waves.length, duration: waves.length * 10000, time: 0,
-        wave: 1, plan, next: 0, runners: [], smoke: [], shots: [], loot: [], score: 0, kills: 0, heads: 0,
+        wave: 1, plan, next: 0, readyAt: 0, runners: [], smoke: [], shots: [], loot: [], score: 0, kills: 0, heads: 0,
         fired: 0, streak: 0, best: 0, leaks: 0, alertAt: -5000,
         aim, aimFrom: aim, aimAt: -AIM_TIME, tracking: false,
         counts: { jet: 0, slide: 0, smoke: 0 }, seed: rng.seed,
@@ -376,7 +371,7 @@ function spawn(m, s) {
         speed: s.speed + (s.role === 'jet' ? 8 : 0), stride: 0,
         trigger: s.usesSkill ? (start + random(m) * jitter - (s.wave > 2 ? 12 : 0)) * reach : Infinity,
         skill: -1, jump: 4 + random(m) * 3,
-        repeats: s.role === 'jet' && s.wave >= (m.full ? 3 : 4) ? 1 : 0,
+        repeats: s.role === 'jet' && s.wave >= (m.full ? 5 : 4) ? 1 : 0,
     };
 }
 function begin(m) {
@@ -477,15 +472,16 @@ function advance(m, elapsed) {
                 m.leaks++;
                 m.alertAt = m.time;
                 m.streak = 0;
+                m.readyAt = m.time + REFILL_DELAY;
                 if (m.leaks >= 3) {
                     m.phase = 'lost';
                     return;
                 }
             }
         }
-        // Leave the due entry at the front of the queue until both a slot and
-        // the mouth are free. Loot never occupies a slot, even during a burst.
-        if (m.runners.length < MAX_RUNNERS && limit >= ENTRY && m.next < m.plan.length && m.plan[m.next].at <= m.time) {
+        // Only one active runner at a time. Loot crates never occupy the slot; after
+        // a takedown or leak, wait a brief refill beat before admitting the next due runner.
+        if (m.runners.length < MAX_RUNNERS && m.time >= m.readyAt && limit >= ENTRY && m.next < m.plan.length && m.plan[m.next].at <= m.time) {
             m.runners.push(spawn(m, m.plan[m.next++]));
         }
         for (let i = m.loot.length - 1; i >= 0; i--) {
@@ -548,6 +544,7 @@ function fire(m, x, y, scale = 1) {
     else {
         const r = m.runners.splice(index, 1)[0];
         result.down = r;
+        m.readyAt = m.time + REFILL_DELAY;
         m.loot.push({ at: m.time, x: r.x, lane: r.lane, head: result.head });
         m.kills++;
         m.counts[r.role]++;
@@ -574,7 +571,7 @@ function rating(m) {
         return '一夫当关';
     return m.leaks <= 1 && accuracy(m) >= 65 ? '架枪王' : '通道门神';
 }
-return { WIDTH, WORLD_WIDTH, ZOOM, ENTRY, EXIT, SPAN, JET_TIME, SLIDE_TIME, SMOKE_RADIUS, SMOKE_LIFE, THROW, LANE, MIN_GAP, MAX_RUNNERS, WATER, AIM_TIME, HOLD, SPLASH, roles, names, skills, colors, clamp, cardBrief, lootPose, createMatch, begin, spriteSize, pose, hitTest, advance, multiplier, scopePoint, aimAt, fire, accuracy, rating };
+return { WIDTH, WORLD_WIDTH, ZOOM, ENTRY, EXIT, SPAN, JET_TIME, SLIDE_TIME, SMOKE_RADIUS, SMOKE_LIFE, THROW, LANE, MIN_GAP, MAX_RUNNERS, REFILL_DELAY, WATER, AIM_TIME, HOLD, SPLASH, roles, names, skills, colors, clamp, cardBrief, lootPose, createMatch, begin, spriteSize, pose, hitTest, advance, multiplier, scopePoint, aimAt, fire, accuracy, rating };
 })();
 
 // V9 · ink.ts
